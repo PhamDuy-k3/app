@@ -1,605 +1,945 @@
-﻿<!doctype html>
-<html lang="vi">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Giáng Sinh: Khung chịu được bao nhiêu hộp quà?</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SWARM WAR: Overload & Break (Balanced Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 35%, #10252b 0%, #071018 70%, #04090e 100%); }
-body { display: grid; place-items: center; }
-canvas { max-width: 100vw; max-height: 100vh; aspect-ratio: 9 / 16; }
-#ui { position: fixed; bottom: 6vh; }
-#ui.hide { opacity: 0; pointer-events: none; }
-button { font: 600 18px system-ui; padding: 12px 32px; border: 2px solid #ffd166; border-radius: 99px; background: #c1121f; color: #fff8e7; cursor: pointer; box-shadow: 0 4px 18px rgba(193, 18, 31, 0.45); }
-#ui { transition: opacity .3s; text-align: center; }
-#ui.intro { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; background: rgba(6, 16, 22, 0.84); }
-h1 { margin: 0; padding: 0 24px; color: #fff8e7; font: 900 clamp(24px, 6vw, 38px)/1.3 system-ui; text-shadow: 0 2px 16px rgba(255, 209, 102, 0.25); }
-.intro button { background: linear-gradient(135deg, #d62828, #a4131a); color: #fff8e7; font-size: 22px; padding: 16px 48px; animation: pulse 1s infinite alternate; }
-@keyframes pulse { to { transform: scale(1.08); } }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #111827 0%, #05070c 72%);
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* 9:16 Vertical Reels Frame */
+    .reel-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+      background: #07090f;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.85),
+        0 0 42px rgba(244, 63, 94, 0.14),
+        0 0 42px rgba(34, 211, 238, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .glow-red {
+      text-shadow: 0 0 14px rgba(244, 63, 94, 0.9);
+    }
+
+    .glow-blue {
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.9);
+    }
+
+    .glow-amber {
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
+    }
+
+    /* Pressure / Overload Bar */
+    .pressure-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+    }
+
+    .pressure-fill {
+      height: 100%;
+      width: 1%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f43f5e, #a855f7, #22d3ee);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.8);
+      transition: width 0.08s linear;
+    }
+
+    .pressure-critical {
+      background: linear-gradient(90deg, #f59e0b, #fde047, #ffffff) !important;
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.95) !important;
+      animation: pulseBar 0.25s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseBar {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.45); }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Flash overlay on shatter */
+    #flashOverlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 0.35s ease-out;
+    }
+
+    /* Controls below frame */
+    .controls-bar {
+      width: 100%;
+      max-width: 390px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #f43f5e, #06b6d4);
+      border: none;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .winner-card {
+      animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
 </head>
 <body>
-  <canvas id="game" width="1080" height="1920"></canvas>
-  <div id="ui" class="intro"><h1>1 hộp quà.<br>Khung Giáng Sinh chịu được bao nhiêu?</h1><button id="start">Bắt đầu</button></div>
+
+  <!-- 9:16 Reels Frame -->
+  <div class="reel-frame" id="reelFrame">
+    <!-- Full-frame canvas for orbs, box, shards & particles -->
+    <canvas id="simCanvas"></canvas>
+
+    <!-- Micro-flash overlay for climax shatter -->
+    <div id="flashOverlay"></div>
+
+    <!-- Top HUD Overlay (Floating cleanly above the box) -->
+    <div class="relative z-10 px-4 pt-5 pb-2 pointer-events-none">
+      <div class="text-center mb-2">
+        <div class="text-[10px] font-extrabold tracking-[0.22em] text-slate-400 uppercase mb-0.5">
+          SWARM WAR • BALANCED EDITION
+        </div>
+        <div class="text-sm font-black tracking-tight text-white">
+          Who breaks out on top at 200? 🤯
+        </div>
+      </div>
+
+      <!-- Huge Live Counters -->
+      <div class="grid grid-cols-2 gap-3 mb-2.5 bg-slate-950/60 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2">
+        <div class="flex flex-col items-start">
+          <span class="text-[10px] font-bold tracking-widest text-rose-400 uppercase flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+            RED
+          </span>
+          <span id="redCountText" class="text-3xl font-black tabular-nums leading-none text-rose-400 glow-red mt-0.5">1</span>
+        </div>
+
+        <div class="flex flex-col items-end">
+          <span class="text-[10px] font-bold tracking-widest text-cyan-400 uppercase flex items-center gap-1.5">
+            BLUE
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>
+          </span>
+          <span id="blueCountText" class="text-3xl font-black tabular-nums leading-none text-cyan-400 glow-blue mt-0.5">1</span>
+        </div>
+      </div>
+
+      <!-- Overload Pressure Bar -->
+      <div>
+        <div class="flex justify-between items-center text-[11px] font-extrabold mb-1 px-0.5">
+          <span id="totalText" class="text-slate-200 tracking-wide">TOTAL: 2 / 200</span>
+          <span id="pressureLabel" class="text-slate-400 uppercase text-[10px] tracking-wider">STABLE</span>
+        </div>
+        <div class="pressure-track">
+          <div id="pressureFill" class="pressure-fill" style="width: 1%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Winner Overlay -->
+    <div id="winnerOverlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-5 bg-[#07090f]/65 backdrop-blur-sm">
+      <div class="winner-card w-full max-w-[280px] bg-slate-900/95 border border-white/15 rounded-3xl p-6 text-center shadow-2xl">
+        <div class="text-[10px] font-bold tracking-[0.25em] uppercase text-amber-300 mb-1">
+          BOX SHATTERED! 💥
+        </div>
+        <div id="winnerTitle" class="text-3xl font-black tracking-tight mb-2">
+          RED WINS!
+        </div>
+        <div class="flex justify-center gap-4 text-sm font-bold mb-5 bg-black/40 rounded-xl py-2.5 border border-white/10">
+          <span class="text-rose-400">RED: <span id="finalRed" class="tabular-nums">0</span></span>
+          <span class="text-slate-600">|</span>
+          <span class="text-cyan-400">BLUE: <span id="finalBlue" class="tabular-nums">0</span></span>
+        </div>
+        <button id="overlayReplayBtn" class="ctrl-btn primary w-full py-3 text-sm mb-3">
+          ↻ Replay Simulation
+        </button>
+        <div class="text-xs font-semibold text-amber-300/95">
+          💬 Comment the next battle!
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Bottom Watermark inside Reel -->
+    <div class="relative z-10 mt-auto pb-3 text-center pointer-events-none">
+      <span class="text-[10px] font-bold tracking-[0.16em] text-slate-500/85 uppercase">
+        Balanced Comeback • Underdog Boost 1.18x
+      </span>
+    </div>
+  </div>
+
+  <!-- External Clean Controls -->
+  <div class="controls-bar">
+    <button id="startBtn" class="ctrl-btn primary flex-1">▶ Start Simulation</button>
+    <button id="soundBtn" class="ctrl-btn" title="Toggle Sound">🔊 ON</button>
+    <button id="speedBtn" class="ctrl-btn min-w-[54px]" title="Change Speed">1x</button>
+  </div>
+
   <script>
-let ac, out, last = 0;
-function unlock() {
-  if (!ac) {
-    ac = new AudioContext();
-    out = ac.createGain();
-    out.gain.value = 0.7;
-    out.connect(ac.destination);
-    // tiếng vang dài, tối
-    const verb = ac.createConvolver(), len = ac.sampleRate * 4;
-    const ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+    /**
+     * Procedural Web Audio Synthesizer
+     * - Pentatonic marimba/kalimba plucks on wall hits (rate-limited so 200 orbs stay musical)
+     * - Crisp chime on color conversion
+     * - Dramatic shattering chord explosion when the box breaks at 200
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        // C Major / A Minor Pentatonic notes spanning 2 octaves
+        this.scale = [
+          261.63, 293.66, 329.63, 392.00, 440.00,
+          523.25, 587.33, 659.25, 783.99, 880.00,
+          1046.50
+        ];
+        this.noteIdx = 0;
+        this.lastWallSound = 0;
+        this.lastConvertSound = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      playWallHit(progress, isRed) {
+        if (!this.enabled || !this.ctx) return;
+        const nowMs = performance.now();
+        // Dynamic throttle: faster tempo as swarm approaches 200
+        const minGap = Math.max(24, 95 - progress * 70);
+        if (nowMs - this.lastWallSound < minGap) return;
+        this.lastWallSound = nowMs;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        // Shift pitch slightly upward as overload intensifies
+        const baseFreq = this.scale[this.noteIdx % this.scale.length];
+        this.noteIdx = (this.noteIdx + (isRed ? 1 : 2)) % this.scale.length;
+        const pitchMult = 1 + progress * 0.35;
+
+        osc.type = isRed ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(baseFreq * pitchMult, now);
+
+        const vol = Math.min(0.085, 0.035 + progress * 0.03);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      playConvert() {
+        if (!this.enabled || !this.ctx) return;
+        const nowMs = performance.now();
+        if (nowMs - this.lastConvertSound < 45) return;
+        this.lastConvertSound = nowMs;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(659.25, now);
+        osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.06);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      playShatter() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Big dramatic chord explosion
+        const chord = [130.81, 196.00, 261.63, 329.63, 392.00, 523.25, 659.25, 1046.50];
+        chord.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i < 2 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * (i < 2 ? 0.5 : 1.02), now + 1.1);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2400, now);
+          filter.frequency.exponentialRampToValueAtTime(300, now + 1.1);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(i < 2 ? 0.12 : 0.06, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.2);
+        });
+      }
     }
-    verb.buffer = ir;
-    const wet = ac.createGain();
-    wet.gain.value = 0.35;
-    out.connect(verb).connect(wet).connect(ac.destination);
-    // nền rất nhỏ
-    for (const f of [130.81, 196]) {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = f;
-      g.gain.value = 0.018;
-      o.connect(g).connect(out);
-      o.start();
+
+    /**
+     * SWARM WAR Simulation Engine (Balanced Edition)
+     */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const reelFrame = document.getElementById('reelFrame');
+
+    const redCountText = document.getElementById('redCountText');
+    const blueCountText = document.getElementById('blueCountText');
+    const totalText = document.getElementById('totalText');
+    const pressureLabel = document.getElementById('pressureLabel');
+    const pressureFill = document.getElementById('pressureFill');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    const winnerOverlay = document.getElementById('winnerOverlay');
+    const winnerTitle = document.getElementById('winnerTitle');
+    const finalRed = document.getElementById('finalRed');
+    const finalBlue = document.getElementById('finalBlue');
+    const overlayReplayBtn = document.getElementById('overlayReplayBtn');
+
+    const startBtn = document.getElementById('startBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const speedBtn = document.getElementById('speedBtn');
+
+    const audio = new SoundEngine();
+
+    const MAX_ORBS = 200;
+    const COLORS = {
+      red: { hex: '#f43f5e', glow: 'rgba(244, 63, 94, 0.85)', trail: 'rgba(244, 63, 94,' },
+      blue: { hex: '#22d3ee', glow: 'rgba(34, 211, 238, 0.85)', trail: 'rgba(34, 211, 238,' }
+    };
+
+    let width = 390;
+    let height = 693;
+    let dpr = 1;
+
+    // Glowing square container positioned cleanly below the HUD
+    let box = { x: 45, y: 210, size: 300 };
+
+    let orbs = [];
+    let sparks = [];
+    let shards = [];
+    let running = false;
+    let shattered = false;
+    let winnerShown = false;
+    let shatterTimer = 0;
+    let slowMoTimer = 0;
+    let screenShake = 0;
+
+    let simSpeed = 1;
+    const speedOptions = [1, 1.5, 2];
+    let speedIdx = 0;
+    let lastTime = 0;
+    let elapsed = 0;
+
+    function resize() {
+      const rect = reelFrame.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width || 390;
+      height = rect.height || 693;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const boxSize = Math.min(width * 0.82, height * 0.48);
+      box.size = boxSize;
+      box.x = (width - boxSize) / 2;
+      box.y = height * 0.54 - boxSize / 2;
     }
-  }
-  ac.resume();
-}
-function note(f, vol, dur) {
-  const at = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-  o.frequency.value = f;
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + 0.03);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  o.connect(g).connect(out);
-  o.start(at);
-  o.stop(at + dur);
-}
-const SCALE = [261.63, 293.66, 329.63, 392, 440, 523.25];
-let step = 0;
-// tiếng chuông Giáng sinh nhẹ khi một quả châu rơi ra
-function drop() {
-  if (!ac || ac.currentTime - last < 0.22) return;
-  last = ac.currentTime;
-  step = (step + (Math.random() < 0.5 ? 1 : SCALE.length - 1)) % SCALE.length;
-  const f = SCALE[step];
-  note(f, 0.12, 1.6);
-  note(f * 2, 0.04, 0.7);
-}
-// tiếng nổ trầm, êm
-function boom() {
-  if (!ac) return;
-  note(55, 0.6, 3);
-  note(82.41, 0.3, 3.5);
-  SCALE.forEach((f) => note(f / 2, 0.05, 4));
-}
 
-const GAP = 1.0;     // độ rộng khe (radian), to hơn thì rơi nhiều hơn
-const SPIN = 0.014;  // tốc độ quay của khe
-const GRAVITY = 0.13;
-const LIMIT = 2000;  // đạt số này thì nổ
+    function createOrb(color, x, y, vx, vy) {
+      return {
+        color,
+        x,
+        y,
+        vx,
+        vy,
+        r: 6.2,
+        spawnCooldown: 0.38,
+        convertCooldown: 0.14,
+        trail: []
+      };
+    }
 
-const canvas = document.getElementById('game');
-const c = canvas.getContext('2d');
-const ui = document.getElementById('ui');
-const button = document.getElementById('start');
-c.scale(2, 2);
-document.querySelector('h1').textContent = 'Một hộp quà rơi ra, hai hộp quà trở lại.';
-button.style.animation = 'none';
+    function resetSimulation() {
+      orbs = [];
+      sparks = [];
+      shards = [];
+      shattered = false;
+      winnerShown = false;
+      shatterTimer = 0;
+      slowMoTimer = 0;
+      screenShake = 0;
+      elapsed = 0;
+      winnerOverlay.classList.add('hidden');
+      flashOverlay.style.opacity = '0';
 
-const X = 270, Y = 500, R = 240, T = Math.PI * 2;
-const SHAPES = [4, 6, 3]; // 4: hộp quà, 6: bông tuyết, 3: cây thông
-const SHAPE_NAMES = ['Hộp quà', 'Bông tuyết', 'Cây thông'];
-const GIFT_STYLES = [
-  { color: '#e63946', ribbon: '#ffd166' }, // hộp đỏ ruy băng vàng
-  { color: '#2a9d8f', ribbon: '#ffd166' }, // hộp xanh ruy băng vàng
-  { color: '#2d6a4f', ribbon: '#e63946' }, // hộp xanh thông ruy băng đỏ
-  { color: '#f4c430', ribbon: '#d62828' }, // hộp vàng ruy băng đỏ
-  { color: '#a8dadc', ribbon: '#e63946' }, // hộp xanh băng ruy băng đỏ
-  { color: '#f1faee', ribbon: '#d62828' }, // hộp trắng ruy băng đỏ
-];
-const LIGHT_COLORS = ['#ffd166', '#ff595e', '#8ac926', '#4cc9f0'];
-let round = 0;
+      // Start with 1 Red orb and 1 Blue orb
+      const cx = box.x + box.size / 2;
+      const cy = box.y + box.size / 2;
+      orbs.push(createOrb('red', cx - box.size * 0.24, cy - 10, 185, 145));
+      orbs.push(createOrb('blue', cx + box.size * 0.24, cy + 10, -175, -155));
+      updateHUD();
+    }
 
-// tuyết rơi nhẹ ở nền
-const snow = Array.from({ length: 48 }, () => ({
-  x: Math.random() * 540,
-  y: Math.random() * 960,
-  r: 1 + Math.random() * 2.2,
-  vy: 0.35 + Math.random() * 0.75,
-  phase: Math.random() * T,
-}));
+    function getCounts() {
+      let rCount = 0;
+      let bCount = 0;
+      for (let i = 0; i < orbs.length; i++) {
+        if (orbs[i].color === 'red') rCount++;
+        else bCount++;
+      }
+      return { rCount, bCount };
+    }
 
-// hướng vuông góc với cạnh nằm ở góc a
-function normalAngle(a, n) {
-  if (!n) return a;
-  const step = T / n;
-  return Math.PI / 2 + Math.round((a - Math.PI / 2) / step) * step;
-}
-// khoảng cách từ tâm ra thành theo góc a
-function edge(a, n) {
-  if (!n) return R;
-  return (R * Math.cos(Math.PI / n)) / Math.cos(a - normalAngle(a, n));
-}
+    function updateHUD() {
+      const { rCount, bCount } = getCounts();
+      const total = rCount + bCount;
+      const pct = Math.min(100, (total / MAX_ORBS) * 100);
 
-let balls, falling, running = false, blastAt = 0;
-let gap = 0, santaAngle = -Math.PI / 2;
+      redCountText.textContent = rCount;
+      blueCountText.textContent = bCount;
+      totalText.textContent = `TOTAL: ${total} / ${MAX_ORBS}`;
+      pressureFill.style.width = `${Math.max(1, pct)}%`;
 
-function makeBall() {
-  const a = Math.random() * T;
-  const style = GIFT_STYLES[Math.floor(Math.random() * GIFT_STYLES.length)];
-  return {
-    x: X + (Math.random() - 0.5) * 80,
-    y: Y - 80 + (Math.random() - 0.5) * 60,
-    vx: Math.cos(a) * 3,
-    vy: Math.sin(a) * 3,
-    color: style.color,
-    ribbon: style.ribbon,
-  };
-}
+      if (shattered) {
+        pressureLabel.textContent = 'OVERLOADED!';
+        pressureLabel.className = 'text-amber-300 glow-amber uppercase text-[10px] tracking-wider font-black';
+        pressureFill.classList.add('pressure-critical');
+      } else if (pct >= 75) {
+        pressureLabel.textContent = 'CRITICAL!';
+        pressureLabel.className = 'text-amber-300 glow-amber uppercase text-[10px] tracking-wider font-black';
+        pressureFill.classList.add('pressure-critical');
+      } else if (pct >= 40) {
+        pressureLabel.textContent = 'HEATING UP';
+        pressureLabel.className = 'text-rose-300 uppercase text-[10px] tracking-wider font-bold';
+        pressureFill.classList.remove('pressure-critical');
+      } else {
+        pressureLabel.textContent = 'STABLE';
+        pressureLabel.className = 'text-slate-400 uppercase text-[10px] tracking-wider font-bold';
+        pressureFill.classList.remove('pressure-critical');
+      }
+    }
 
-function reset() {
-  balls = [makeBall()];
-  falling = [];
-  blastAt = 0;
-  gap = Math.PI;
-}
+    function spawnSparks(x, y, color, count = 6, speed = 130) {
+      const maxSparks = 220;
+      if (sparks.length > maxSparks) return;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = (0.3 + Math.random() * 0.85) * speed;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 1,
+          decay: 2.2 + Math.random() * 1.8,
+          size: 1.8 + Math.random() * 2.4,
+          color
+        });
+      }
+    }
 
-function move(p, k) {
-  p.vy += GRAVITY * k;
-  p.x += p.vx * k;
-  p.y += p.vy * k;
-}
+    function triggerBoxShatter() {
+      shattered = true;
+      slowMoTimer = 0.22;
+      screenShake = 18;
+      audio.playShatter();
 
-// bóng va vào nhau (chia lưới để vẫn mượt khi đông)
-function collide(list, r) {
-  const size = r * 2, grid = new Map();
-  for (const p of list) {
-    const gx = Math.floor(p.x / size), gy = Math.floor(p.y / size);
-    for (let i = gx - 1; i <= gx + 1; i++) {
-      for (let j = gy - 1; j <= gy + 1; j++) {
-        for (const q of grid.get(i * 1000 + j) || []) {
-          const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy);
-          if (!d || d >= size) continue;
-          const nx = dx / d, ny = dy / d, push = (size - d) / 2;
-          p.x += nx * push; p.y += ny * push;
-          q.x -= nx * push; q.y -= ny * push;
-          const v = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
-          if (v < 0) {
-            p.vx -= v * nx; p.vy -= v * ny;
-            q.vx += v * nx; q.vy += v * ny;
+      flashOverlay.style.opacity = '0.85';
+      setTimeout(() => {
+        flashOverlay.style.opacity = '0';
+      }, 65);
+
+      const cx = box.x + box.size / 2;
+      const cy = box.y + box.size / 2;
+
+      const segmentsPerSide = 8;
+      const segLen = box.size / segmentsPerSide;
+
+      const addShard = (sx, sy, isHorizontal) => {
+        const angle = Math.atan2(sy - cy, sx - cx) + (Math.random() - 0.5) * 0.45;
+        const spd = 180 + Math.random() * 340;
+        shards.push({
+          x: sx,
+          y: sy,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          len: segLen * 0.92,
+          angle: isHorizontal ? 0 : Math.PI / 2,
+          vAngle: (Math.random() - 0.5) * 14,
+          life: 1,
+          color: Math.random() > 0.4 ? '#fde047' : '#ffffff'
+        });
+      };
+
+      for (let i = 0; i < segmentsPerSide; i++) {
+        const offset = (i + 0.5) * segLen;
+        addShard(box.x + offset, box.y, true);
+        addShard(box.x + offset, box.y + box.size, true);
+        addShard(box.x, box.y + offset, false);
+        addShard(box.x + box.size, box.y + offset, false);
+      }
+
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        const dx = o.x - cx;
+        const dy = o.y - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const burst = 260 + Math.random() * 240;
+        o.vx = (dx / dist) * burst + (Math.random() - 0.5) * 120;
+        o.vy = (dy / dist) * burst + (Math.random() - 0.5) * 120;
+      }
+
+      updateHUD();
+    }
+
+    function showWinner() {
+      winnerShown = true;
+      const { rCount, bCount } = getCounts();
+
+      finalRed.textContent = rCount;
+      finalBlue.textContent = bCount;
+
+      if (rCount > bCount) {
+        winnerTitle.textContent = 'RED WINS!';
+        winnerTitle.className = 'text-3xl font-black tracking-tight mb-2 text-rose-500 glow-red';
+      } else if (bCount > rCount) {
+        winnerTitle.textContent = 'BLUE WINS!';
+        winnerTitle.className = 'text-3xl font-black tracking-tight mb-2 text-cyan-400 glow-blue';
+      } else {
+        winnerTitle.textContent = 'EPIC DRAW!';
+        winnerTitle.className = 'text-3xl font-black tracking-tight mb-2 text-amber-300 glow-amber';
+      }
+
+      winnerOverlay.classList.remove('hidden');
+    }
+
+    function stepPhysics(dt) {
+      const progress = Math.min(1, orbs.length / MAX_ORBS);
+      const speedMult = shattered ? 1 : (1 + progress * 0.45);
+      const newOrbs = [];
+
+      // Track live counts for the Balanced Comeback Mechanic
+      let { rCount, bCount } = getCounts();
+
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        if (o.spawnCooldown > 0) o.spawnCooldown -= dt;
+        if (o.convertCooldown > 0) o.convertCooldown -= dt;
+
+        o.trail.push({ x: o.x, y: o.y });
+        const maxTrail = orbs.length > 90 ? 4 : 8;
+        if (o.trail.length > maxTrail) o.trail.shift();
+
+        o.x += o.vx * dt * speedMult;
+        o.y += o.vy * dt * speedMult;
+
+        if (!shattered) {
+          let hitWall = false;
+          if (o.x - o.r < box.x) {
+            o.x = box.x + o.r;
+            o.vx = Math.abs(o.vx);
+            hitWall = true;
+          } else if (o.x + o.r > box.x + box.size) {
+            o.x = box.x + box.size - o.r;
+            o.vx = -Math.abs(o.vx);
+            hitWall = true;
+          }
+
+          if (o.y - o.r < box.y) {
+            o.y = box.y + o.r;
+            o.vy = Math.abs(o.vy);
+            hitWall = true;
+          } else if (o.y + o.r > box.y + box.size) {
+            o.y = box.y + box.size - o.r;
+            o.vy = -Math.abs(o.vy);
+            hitWall = true;
+          }
+
+          if (hitWall) {
+            audio.playWallHit(progress, o.color === 'red');
+            spawnSparks(o.x, o.y, COLORS[o.color].hex, orbs.length > 100 ? 2 : 5, 110);
+
+            // Balanced Comeback Mechanic on wall hits:
+            // diff = (ownCount - enemyCount)
+            // Leading side gets longer cooldown; trailing side gets shorter cooldown.
+            if (o.spawnCooldown <= 0 && orbs.length + newOrbs.length < MAX_ORBS) {
+              const diff = o.color === 'red' ? (rCount - bCount) : (bCount - rCount);
+              const baseCooldown = 0.52 + progress * 0.6;
+              const balanceFactor = Math.max(0.45, Math.min(2.1, 1 + diff * 0.085));
+              o.spawnCooldown = baseCooldown * balanceFactor;
+
+              const angle = Math.atan2(o.vy, o.vx) + (Math.random() - 0.5) * 1.1;
+              const spd = 175 + Math.random() * 55;
+              newOrbs.push(createOrb(o.color, o.x, o.y, Math.cos(angle) * spd, Math.sin(angle) * spd));
+
+              if (o.color === 'red') rCount++;
+              else bCount++;
+            }
+          }
+        } else {
+          if (o.x - o.r < 0) { o.x = o.r; o.vx = Math.abs(o.vx) * 0.88; }
+          if (o.x + o.r > width) { o.x = width - o.r; o.vx = -Math.abs(o.vx) * 0.88; }
+          if (o.y - o.r < 0) { o.y = o.r; o.vy = Math.abs(o.vy) * 0.88; }
+          if (o.y + o.r > height) { o.y = height - o.r; o.vy = -Math.abs(o.vy) * 0.88; }
+        }
+      }
+
+      if (newOrbs.length > 0) {
+        for (let i = 0; i < newOrbs.length; i++) {
+          if (orbs.length < MAX_ORBS) orbs.push(newOrbs[i]);
+        }
+      }
+
+      // Orb-to-orb collisions & Territory Conversion with Underdog Boost (1.18x)
+      const len = orbs.length;
+      for (let i = 0; i < len; i++) {
+        const a = orbs[i];
+        for (let j = i + 1; j < len; j++) {
+          const b = orbs[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const distSq = dx * dx + dy * dy;
+          const minDist = a.r + b.r;
+
+          if (distSq < minDist * minDist && distSq > 0.001) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = (minDist - dist) * 0.5;
+
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              const impulse = -velAlongNormal;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+            }
+
+            if (a.color !== b.color && a.convertCooldown <= 0 && b.convertCooldown <= 0) {
+              let speedA = a.vx * a.vx + a.vy * a.vy;
+              let speedB = b.vx * b.vx + b.vy * b.vy;
+
+              // Underdog Boost: trailing side gets 1.18x effective momentum
+              if (rCount < bCount) {
+                if (a.color === 'red') speedA *= 1.18;
+                if (b.color === 'red') speedB *= 1.18;
+              } else if (bCount < rCount) {
+                if (a.color === 'blue') speedA *= 1.18;
+                if (b.color === 'blue') speedB *= 1.18;
+              }
+
+              const winner = speedA >= speedB ? a : b;
+              const loser = winner === a ? b : a;
+
+              if (loser.color === 'red') { rCount--; bCount++; }
+              else { bCount--; rCount++; }
+
+              loser.color = winner.color;
+              a.convertCooldown = 0.22;
+              b.convertCooldown = 0.22;
+
+              spawnSparks((a.x + b.x) / 2, (a.y + b.y) / 2, COLORS[winner.color].hex, 5, 145);
+              audio.playConvert();
+            }
           }
         }
       }
-    }
-    const key = gx * 1000 + gy;
-    if (!grid.has(key)) grid.set(key, []);
-    grid.get(key).push(p);
-  }
-}
 
-function dot(p, r) {
-  const s = r * 0.9;
-  const rw = Math.max(0.9, r * 0.2);
-
-  // thân hộp quà
-  c.fillStyle = p.color;
-  c.fillRect(p.x - s, p.y - s, s * 2, s * 2);
-
-  // dây ruy băng chữ thập
-  c.fillStyle = p.ribbon;
-  c.fillRect(p.x - rw, p.y - s, rw * 2, s * 2);
-  c.fillRect(p.x - s, p.y - rw, s * 2, rw * 2);
-
-  // nơ nhỏ trên nắp hộp khi kích thước đủ lớn
-  if (r > 5) {
-    c.beginPath();
-    c.arc(p.x - r * 0.28, p.y - s - r * 0.12, r * 0.22, 0, T);
-    c.arc(p.x + r * 0.28, p.y - s - r * 0.12, r * 0.22, 0, T);
-    c.fill();
-  }
-}
-
-function drawSnow(k, now) {
-  c.fillStyle = 'rgba(240, 248, 255, 0.55)';
-  for (const s of snow) {
-    s.y += s.vy * k;
-    s.x += Math.sin(now * 0.001 + s.phase) * 0.25 * k;
-    if (s.y > 965) { s.y = -5; s.x = Math.random() * 540; }
-    if (s.x < 0) s.x += 540;
-    if (s.x > 540) s.x -= 540;
-    c.beginPath();
-    c.arc(s.x, s.y, s.r, 0, T);
-    c.fill();
-  }
-}
-
-function drawStar(cx, cy, outerR, color) {
-  const innerR = outerR * 0.45;
-  c.fillStyle = color;
-  c.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const px = cx + Math.cos(a) * r;
-    const py = cy + Math.sin(a) * r;
-    if (i === 0) c.moveTo(px, py);
-    else c.lineTo(px, py);
-  }
-  c.closePath();
-  c.fill();
-}
-
-function drawWreath(now, sides, t) {
-  const steps = 180;
-  const tracePath = () => {
-    c.beginPath();
-    for (let i = 0; i <= steps; i++) {
-      const a = gap + GAP + ((T - GAP) * i) / steps;
-      const d = edge(a, sides) + t * 200;
-      const px = X + Math.cos(a) * d;
-      const py = Y + Math.sin(a) * d;
-      if (i === 0) c.moveTo(px, py);
-      else c.lineTo(px, py);
-    }
-  };
-
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-
-  // vòng lá thông đậm bên ngoài
-  c.strokeStyle = '#133827';
-  c.lineWidth = 16;
-  tracePath();
-  c.stroke();
-
-  // lớp tán thông xanh sáng hơn ở giữa
-  c.strokeStyle = '#235c43';
-  c.lineWidth = 10;
-  tracePath();
-  c.stroke();
-
-  // dải ruy băng đỏ xoắn kiểu kẹo gậy Giáng Sinh dọc theo tán thông
-  c.save();
-  c.setLineDash([12, 18]);
-  c.strokeStyle = 'rgba(214, 40, 40, 0.85)';
-  c.lineWidth = 4.5;
-  tracePath();
-  c.stroke();
-  c.restore();
-
-  // viền ánh kim vàng giúp mép va chạm sắc nét
-  c.strokeStyle = 'rgba(255, 209, 102, 0.88)';
-  c.lineWidth = 2.5;
-  tracePath();
-  c.stroke();
-
-  // chùm quả tầm gửi đỏ và đèn Giáng Sinh tỏa sáng dọc theo viền
-  const baseAlpha = Math.max(0, 1 - t);
-  for (let i = 6; i < steps; i += 14) {
-    const a = gap + GAP + ((T - GAP) * i) / steps;
-    const d = edge(a, sides) + t * 200;
-    const px = X + Math.cos(a) * d;
-    const py = Y + Math.sin(a) * d;
-    if ((i / 14) % 2 === 0) {
-      // chùm 3 quả tầm gửi đỏ
-      c.fillStyle = '#e63946';
-      c.beginPath();
-      c.arc(px - 2.2, py + 1.2, 2.2, 0, T);
-      c.arc(px + 2.2, py + 1.2, 2.2, 0, T);
-      c.arc(px, py - 2.1, 2.3, 0, T);
-      c.fill();
-    } else {
-      const glow = 0.45 + 0.55 * Math.sin(now * 0.005 + i);
-      const col = LIGHT_COLORS[(i >> 1) % LIGHT_COLORS.length];
-      c.fillStyle = col;
-      c.globalAlpha = baseAlpha * glow * 0.3;
-      c.beginPath();
-      c.arc(px, py, 6.5, 0, T);
-      c.fill();
-      c.globalAlpha = baseAlpha * glow;
-      c.beginPath();
-      c.arc(px, py, 2.8, 0, T);
-      c.fill();
-      c.globalAlpha = baseAlpha;
-    }
-  }
-
-  // ngôi sao vàng trang trí ở các đỉnh góc của khung
-  if (sides) {
-    const step = T / sides;
-    for (let i = 0; i < sides; i++) {
-      const va = Math.PI / 2 + (i + 0.5) * step;
-      if ((va - gap + T * 2) % T < GAP) continue;
-      const vd = R + t * 200;
-      const vx = X + Math.cos(va) * vd;
-      const vy = Y + Math.sin(va) * vd;
-      c.globalAlpha = baseAlpha * 0.35;
-      c.fillStyle = '#ffd166';
-      c.beginPath();
-      c.arc(vx, vy, 11, 0, T);
-      c.fill();
-      c.globalAlpha = baseAlpha;
-      drawStar(vx, vy, 7.5, '#ffd166');
-    }
-  }
-}
-
-function drawSantaAndReindeer(now, sides, t) {
-  const ringPoint = (a) => {
-    const overGap = (a - gap + T * 2) % T;
-    const leap = overGap < GAP ? Math.sin((overGap / GAP) * Math.PI) * 14 : 0;
-    const d = edge(a, sides) + 10 + leap + t * 200;
-    return {
-      x: X + Math.cos(a) * d,
-      y: Y + Math.sin(a) * d,
-      angle: normalAngle(a, sides) + Math.PI / 2,
-    };
-  };
-
-  const deer = ringPoint(santaAngle);
-  const santa = ringPoint((santaAngle - 0.16 + T) % T);
-
-  // dây cương vàng nối từ tay ông già Noel tới chú tuần lộc
-  c.strokeStyle = 'rgba(255, 209, 102, 0.85)';
-  c.lineWidth = 1.4;
-  c.beginPath();
-  c.moveTo(
-    santa.x + Math.sin(santa.angle) * 11,
-    santa.y - Math.cos(santa.angle) * 11,
-  );
-  c.lineTo(
-    deer.x + Math.sin(deer.angle) * 10,
-    deer.y - Math.cos(deer.angle) * 10,
-  );
-  c.stroke();
-
-  // ông già Noel trên xe trượt tuyết nhỏ
-  c.save();
-  c.translate(santa.x, santa.y);
-  c.rotate(santa.angle);
-
-  // thanh trượt vàng
-  c.strokeStyle = '#ffd166';
-  c.lineWidth = 2;
-  c.lineCap = 'round';
-  c.beginPath();
-  c.moveTo(-13, -1);
-  c.lineTo(11, -1);
-  c.quadraticCurveTo(15, -1, 16, -5);
-  c.stroke();
-
-  // túi quà xanh phía sau xe
-  c.fillStyle = '#2d6a4f';
-  c.beginPath();
-  c.arc(-7, -9, 5, 0, T);
-  c.fill();
-
-  // thân ông già Noel
-  c.fillStyle = '#e63946';
-  c.beginPath();
-  c.arc(2, -10, 5.5, 0, T);
-  c.fill();
-
-  // đầu, râu trắng và mũ đỏ
-  c.fillStyle = '#ffd6ba';
-  c.beginPath();
-  c.arc(3, -16, 3.6, 0, T);
-  c.fill();
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  c.arc(4.8, -14.5, 3, 0, T);
-  c.fill();
-  c.fillStyle = '#e63946';
-  c.beginPath();
-  c.moveTo(-1, -18);
-  c.lineTo(6.5, -18);
-  c.lineTo(-2, -23);
-  c.closePath();
-  c.fill();
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  c.arc(-2.5, -23, 1.8, 0, T);
-  c.fill();
-
-  // thân xe trượt tuyết đỏ viền vàng
-  c.fillStyle = '#c1121f';
-  c.beginPath();
-  c.moveTo(-12, -3);
-  c.lineTo(11, -3);
-  c.lineTo(13, -9);
-  c.lineTo(-10, -8);
-  c.closePath();
-  c.fill();
-  c.strokeStyle = '#ffd166';
-  c.lineWidth = 1.2;
-  c.stroke();
-  c.restore();
-
-  // chú tuần lộc Rudolph chạy phía trước
-  c.save();
-  c.translate(deer.x, deer.y);
-  c.rotate(deer.angle);
-  const stride = Math.sin(now * 0.01) * 4.5;
-  const hop = -Math.abs(Math.cos(now * 0.01)) * 2;
-  c.translate(0, hop);
-
-  // 4 chân đang phi nước đại
-  c.strokeStyle = '#7f4f24';
-  c.lineWidth = 2.2;
-  c.lineCap = 'round';
-  c.beginPath();
-  c.moveTo(-6, -6); c.lineTo(-7 - stride, 0);
-  c.moveTo(-4, -6); c.lineTo(-3 - stride * 0.5, 0);
-  c.moveTo(5, -6); c.lineTo(6 + stride, 0);
-  c.moveTo(7, -6); c.lineTo(8 + stride * 0.5, 0);
-  c.stroke();
-
-  // đuôi nhỏ
-  c.fillStyle = '#ede0d4';
-  c.beginPath();
-  c.arc(-10, -9, 2, 0, T);
-  c.fill();
-
-  // thân & cổ tuần lộc
-  c.fillStyle = '#9c6644';
-  c.beginPath();
-  c.ellipse(0, -8, 9, 4.5, 0, 0, T);
-  c.fill();
-  c.beginPath();
-  c.moveTo(5, -9);
-  c.lineTo(10, -16);
-  c.lineTo(13, -14);
-  c.lineTo(8, -7);
-  c.closePath();
-  c.fill();
-
-  // vòng cổ vàng
-  c.strokeStyle = '#ffd166';
-  c.lineWidth = 1.8;
-  c.beginPath();
-  c.moveTo(6.5, -9.5);
-  c.lineTo(9.5, -7.5);
-  c.stroke();
-
-  // đầu tuần lộc
-  c.fillStyle = '#9c6644';
-  c.beginPath();
-  c.ellipse(12, -16, 4.5, 3.2, 0.2, 0, T);
-  c.fill();
-
-  // gạc tuần lộc
-  c.strokeStyle = '#ddb892';
-  c.lineWidth = 1.6;
-  c.beginPath();
-  c.moveTo(10, -18.5);
-  c.lineTo(8, -24);
-  c.moveTo(9, -21.5);
-  c.lineTo(12, -23.5);
-  c.stroke();
-
-  // mũi đỏ phát sáng của Rudolph
-  c.fillStyle = 'rgba(255, 42, 42, 0.35)';
-  c.beginPath();
-  c.arc(16.5, -15.5, 4, 0, T);
-  c.fill();
-  c.fillStyle = '#ff2a2a';
-  c.beginPath();
-  c.arc(16.5, -15.5, 2, 0, T);
-  c.fill();
-  c.restore();
-}
-
-let prev = performance.now();
-function frame(now) {
-  const k = Math.min(3, (now - prev) / (1000 / 60));
-  prev = now;
-  gap = (gap + SPIN * k) % T; // khe luôn quay đều một chiều
-  santaAngle = (santaAngle + 0.008 * k) % T;
-  const r = Math.max(3.5, 11 - Math.log2(balls.length + falling.length) * 0.8);
-
-  c.fillStyle = 'rgba(7, 16, 24, 0.45)';
-  c.fillRect(0, 0, 540, 960);
-  drawSnow(k, now);
-
-  if (running && !blastAt && balls.length >= LIMIT) {
-    blastAt = now;
-    boom();
-    for (const p of balls) {
-      const a = Math.atan2(p.y - Y, p.x - X) + (Math.random() - 0.5) * 0.4;
-      const v = 3 + Math.random() * 9;
-      p.vx = Math.cos(a) * v;
-      p.vy = Math.sin(a) * v;
-    }
-    falling.push(...balls);
-    balls = [];
-  }
-  if (running) collide(balls, r);
-
-  const inside = [];
-  let born = 0;
-  for (const p of balls) {
-    if (running) move(p, k);
-    const dx = p.x - X, dy = p.y - Y, angle = Math.atan2(dy, dx);
-    const sides = SHAPES[round % SHAPES.length];
-    const face = normalAngle(angle, sides);
-    const nx = Math.cos(face), ny = Math.sin(face);
-    const wall = (sides ? R * Math.cos(Math.PI / sides) : R) - r;
-    const out = dx * nx + dy * ny - wall;
-    if (out > 0) {
-      if ((angle - gap + T * 2) % T < GAP) {
-        falling.push(p);   // rơi ra: quả này đi, 2 quả mới vào
-        born += 2;
-        drop();
-        continue;
+      if (!shattered && orbs.length >= MAX_ORBS) {
+        triggerBoxShatter();
       }
-      const v = p.vx * nx + p.vy * ny;
-      if (v > 0) { p.vx -= 2 * v * nx; p.vy -= 2 * v * ny; }
-      p.x -= nx * out;
-      p.y -= ny * out;
-      // nảy lệch ngẫu nhiên một chút, giữ lực trong khoảng 6 đến 9
-      const a = Math.atan2(p.vy, p.vx) + (Math.random() - 0.5) * 0.3;
-      const s = Math.min(9, Math.max(6, Math.hypot(p.vx, p.vy) * (0.96 + Math.random() * 0.08)));
-      p.vx = Math.cos(a) * s;
-      p.vy = Math.sin(a) * s;
+
+      if (shattered && !winnerShown) {
+        shatterTimer += dt;
+        if (shatterTimer >= 2.2) {
+          showWinner();
+        }
+      }
+
+      if (!shattered && progress > 0.65) {
+        screenShake = Math.max(screenShake, (progress - 0.65) * 10);
+      }
+
+      updateHUD();
     }
-    inside.push(p);
-    dot(p, r);
-  }
-  for (let i = 0; i < born; i++) inside.push(makeBall());
-  balls = inside;
 
-  falling = falling.filter((p) => {
-    move(p, k);
-    dot(p, r);
-    return p.y < 980 && p.x > -20 && p.x < 560;
-  });
+    function drawBox() {
+      if (shattered) return;
+      const progress = Math.min(1, orbs.length / MAX_ORBS);
 
-  // khi nổ, vòng giãn ra và mờ dần
-  const t = blastAt ? (now - blastAt) / 1000 : 0;
-  c.globalAlpha = Math.max(0, 1 - t);
-  const sides = SHAPES[round % SHAPES.length];
-  drawWreath(now, sides, t);
-  drawSantaAndReindeer(now, sides, t);
-  c.globalAlpha = 1;
+      // Shifts from slate/purple -> amber -> incandescent yellow/white
+      let strokeColor = '#94a3b8';
+      let glowColor = 'rgba(168, 85, 247, 0.7)';
+      if (progress >= 0.85) {
+        strokeColor = '#fef08a';
+        glowColor = 'rgba(254, 240, 138, 0.98)';
+      } else if (progress >= 0.6) {
+        strokeColor = '#fbbf24';
+        glowColor = 'rgba(251, 191, 36, 0.9)';
+      }
 
-  c.textAlign = 'center';
-  c.fillStyle = 'rgba(255, 209, 102, 0.78)';
-  c.font = '600 16px system-ui';
-  c.fillText(SHAPE_NAMES[round % SHAPE_NAMES.length].toUpperCase(), X, 118);
-  c.fillStyle = 'rgba(255, 248, 231, 0.94)';
-  c.font = '300 64px system-ui';
-  c.fillText(blastAt ? LIMIT + '+' : balls.length, X, 180);
-  if (blastAt && now - blastAt > 5000) { round++; reset(); }
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.fillRect(box.x, box.y, box.size, box.size);
 
-  requestAnimationFrame(frame);
-}
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3 + progress * 2.5;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 14 + progress * 20;
+      ctx.strokeRect(box.x, box.y, box.size, box.size);
+      ctx.restore();
+    }
 
-button.addEventListener('click', (e) => {
-  e.stopPropagation();
-  unlock();
-  reset();
-  running = true;
-  button.textContent = 'Chạy lại';
-  ui.classList.remove('intro');
-  ui.classList.add('hide');
-});
+    function drawOrbs() {
+      for (let i = 0; i < orbs.length; i++) {
+        const o = orbs[i];
+        const col = COLORS[o.color];
 
-let hideTimer;
-canvas.addEventListener('click', () => {
-  ui.classList.remove('hide');
-  clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => running && ui.classList.add('hide'), 2500);
-});
+        for (let t = 0; t < o.trail.length; t++) {
+          const pt = o.trail[t];
+          const ratio = (t + 1) / o.trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, o.r * ratio * 0.78, 0, Math.PI * 2);
+          ctx.fillStyle = `${col.trail} ${ratio * 0.25})`;
+          ctx.fill();
+        }
 
-reset();
-requestAnimationFrame(frame);
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+        ctx.fillStyle = col.hex;
+        if (orbs.length < 110) {
+          ctx.shadowColor = col.glow;
+          ctx.shadowBlur = 10;
+        } else {
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function drawEffects(dt) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= s.decay * dt;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const sh = shards[i];
+        sh.x += sh.vx * dt;
+        sh.y += sh.vy * dt;
+        sh.angle += sh.vAngle * dt;
+        sh.life -= dt * 0.65;
+        if (sh.life <= 0) {
+          shards.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sh.life);
+        ctx.translate(sh.x, sh.y);
+        ctx.rotate(sh.angle);
+        ctx.strokeStyle = sh.color;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = sh.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(-sh.len / 2, 0);
+        ctx.lineTo(sh.len / 2, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function loop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const rawDt = Math.min((timestamp - lastTime) / 1000, 0.045);
+      lastTime = timestamp;
+
+      let timeScale = simSpeed;
+      if (slowMoTimer > 0) {
+        slowMoTimer -= rawDt;
+        timeScale *= 0.28;
+      }
+      const dt = rawDt * timeScale;
+
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.save();
+      if (screenShake > 0) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+        screenShake = Math.max(0, screenShake - rawDt * 32);
+      }
+
+      drawBox();
+
+      if (running) {
+        elapsed += dt;
+        stepPhysics(dt);
+      }
+
+      drawOrbs();
+      drawEffects(dt);
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+
+    startBtn.addEventListener('click', () => {
+      audio.unlock();
+      resetSimulation();
+      running = true;
+      startBtn.textContent = '↻ Restart';
+    });
+
+    overlayReplayBtn.addEventListener('click', () => {
+      audio.unlock();
+      resetSimulation();
+      running = true;
+    });
+
+    soundBtn.addEventListener('click', () => {
+      audio.unlock();
+      const on = audio.toggle();
+      soundBtn.textContent = on ? '🔊 ON' : '🔇 OFF';
+    });
+
+    speedBtn.addEventListener('click', () => {
+      speedIdx = (speedIdx + 1) % speedOptions.length;
+      simSpeed = speedOptions[speedIdx];
+      speedBtn.textContent = `${simSpeed}x`;
+    });
+
+    window.addEventListener('resize', () => {
+      resize();
+      if (!running && orbs.length <= 2) {
+        resetSimulation();
+      }
+    });
+
+    window.onload = function () {
+      resize();
+      resetSimulation();
+      requestAnimationFrame(loop);
+    };
   </script>
 </body>
 </html>
