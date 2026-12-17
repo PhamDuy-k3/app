@@ -165,55 +165,105 @@ Nhãn dùng trong bảng: 🔬 **Vật lý** · 👁 **Satisfying** · ✨ **Mag
 
 ### Tuần 1: Quy luật bí ẩn (làm quen với chuỗi tò mò)
 
-| Ngày                | Ca Sáng (Hóng kết quả)                                                                                                                              | Ca Tối (Trầm lặng & Thôi miên)                                                                                                           |
-| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| **Ngày 1**          | **Phá 50 vòng tròn đồng tâm** — bóng tăng tốc theo từng lớp, marimba tăng nhịp, `RINGS 0/50`. 🔬👁 ⏱ 55s 🎯 `50 RINGS. ONE BALL.` done              | **Pendulum Wave 16 quả vàng đồng** — thiết kế tái đồng pha đúng giây 60, piano trầm. 🔬✨ ⏱ 60s 🎯 `WATCH THEM ALIGN`                    |
-| **Ngày 2**          | **Plinko 2.000 bi: ô nào thắng?** — bi rơi qua đinh, đường cong chuông Gauss hiện dần, ô giữa đầy lên. 🔬 ⏱ 60s 🎯 `WHICH SLOT WINS?`               | **"Jingle Bells" bóng chơi nhạc** (public domain, Lo-fi), trọn 2 vòng điệp khúc. 👁 ⏱ 45s 🎯 `TURN THE SOUND ON`                         |
-| **Ngày 3**          | **Escaping the Circle** — vòng có khe nhỏ xoay chậm, bóng xanh băng lướt sát khe nhiều lần mới lọt, `ESCAPE CHANCE`. 🔬👁 ⏱ 50s 🎯 `CAN IT ESCAPE?` | **1.000 hạt tụ thành hình ẩn (Bông tuyết)** — tụ lần lượt 6 nhánh, không báo trước hình gì. ✨ ⏱ 40s 🎯 `WHAT IS IT FORMING?`            |
-| **Ngày 4**          | **Lấp khung bằng bi giảm dần kích thước (Circle Packing)** — `FILLED 0% → 99.9%`, bi cuối vừa khít. 👁 ⏱ 60s 🎯 `WILL IT FIT PERFECTLY?`            | **Fourier vẽ hình ẩn** — chuỗi epicycle thêm dần, đường vẽ thành hình bướm ở cuối. ✨🔬 ⏱ 50s 🎯 `ONE LINE. WHAT SHAPE?`                 |
-| **Ngày 5**          | **Domino khuếch đại** — quân đầu 5mm, mỗi quân to hơn 1,5 lần, quân cuối như tòa nhà. 🔬 ⏱ 55s 🎯 `CAN A TINY DOMINO TOPPLE A TOWER?`               | **Hộp nhạc 2 bóng 2 quỹ đạo hòa âm** — mỗi vòng thêm một lớp nốt. 👁✨ ⏱ 50s 🎯 `TWO ORBITS. ONE MELODY.`                                |
-| **Ngày 6**          | **Va chạm khối đếm số π** — khối nặng gấp 100ⁿ lần đẩy khối nhẹ vào tường, đếm số lần va chạm = các chữ số π. 🔬 ⏱ 60s 🎯 `COUNT THE COLLISIONS`    | **"Silent Night" bóng chơi nhạc** (public domain), vệt sáng dài, trọn một verse. 👁 ⏱ 50s 🎯 `30 SECONDS OF CALM`                        |
-| **Ngày 7** _(hero)_ | **Nhân bản cấp số nhân (1 → 1024) trong hộp kính** — hộp dần chật, nhạc tăng nhịp, vỡ kính ở đỉnh. 🔬👁 ⏱ 45s 🎯 `1 → 1024. WHEN DOES IT BREAK?`    | **Hạt sắt từ trường nhảy theo bass trầm** (kiểu ferrofluid) — gai nhọn mọc rồi lặng theo nhịp, 4 chu kỳ. ✨👁 ⏱ 40s 🎯 `BREATHE WITH IT` |
+- **Ngày 1**
+  - Ca Sáng: Phá 50 vòng tròn đồng tâm — bóng tăng tốc theo từng lớp, marimba tăng nhịp, `RINGS 0/50`. [Vật lý, Satisfying] | 55s | Hook: `50 RINGS. ONE BALL.` (done)
+  - Ca Tối: Pendulum Wave 16 quả vàng đồng — thiết kế tái đồng pha đúng giây 60, piano trầm. [Vật lý, Magic] | 60s | Hook: `WATCH THEM ALIGN`
+- **Ngày 2**
+  - Ca Sáng: Plinko 2.000 bi: ô nào thắng? — bi rơi qua đinh, đường cong chuông Gauss hiện dần, ô giữa đầy lên. [Vật lý] | 60s | Hook: `WHICH SLOT WINS?`
+  - Ca Tối: "Jingle Bells" bóng chơi nhạc (public domain, Lo-fi), trọn 2 vòng điệp khúc. [Satisfying] | 45s | Hook: `TURN THE SOUND ON`
+- **Ngày 3**
+  - Ca Sáng: Escaping the Circle — vòng có khe nhỏ xoay chậm, bóng xanh băng lướt sát khe nhiều lần mới lọt, `ESCAPE CHANCE`. [Vật lý, Satisfying] | 50s | Hook: `CAN IT ESCAPE?`
+  - Ca Tối: 1.000 hạt tụ thành hình ẩn (Bông tuyết) — tụ lần lượt 6 nhánh, không báo trước hình gì. [Magic] | 40s | Hook: `WHAT IS IT FORMING?`
+- **Ngày 4**
+  - Ca Sáng: Lấp khung bằng bi giảm dần kích thước (Circle Packing) — `FILLED 0% -> 99.9%`, bi cuối vừa khít. [Satisfying] | 60s | Hook: `WILL IT FIT PERFECTLY?`
+  - Ca Tối: Fourier vẽ hình ẩn — chuỗi epicycle thêm dần, đường vẽ thành hình bướm ở cuối. [Magic, Vật lý] | 50s | Hook: `ONE LINE. WHAT SHAPE?`
+- **Ngày 5**
+  - Ca Sáng: Domino khuếch đại — quân đầu 5mm, mỗi quân to hơn 1,5 lần, quân cuối như tòa nhà. [Vật lý] | 55s | Hook: `CAN A TINY DOMINO TOPPLE A TOWER?`
+  - Ca Tối: Hộp nhạc 2 bóng 2 quỹ đạo hòa âm — mỗi vòng thêm một lớp nốt. [Satisfying, Magic] | 50s | Hook: `TWO ORBITS. ONE MELODY.`
+- **Ngày 6**
+  - Ca Sáng: Va chạm khối đếm số π — khối nặng gấp 100^n lần đẩy khối nhẹ vào tường, đếm số lần va chạm = các chữ số π. [Vật lý] | 60s | Hook: `COUNT THE COLLISIONS`
+  - Ca Tối: "Silent Night" bóng chơi nhạc (public domain), vệt sáng dài, trọn một verse. [Satisfying] | 50s | Hook: `30 SECONDS OF CALM`
+- **Ngày 7 (hero)**
+  - Ca Sáng: Nhân bản cấp số nhân (1 -> 1024) trong hộp kính — hộp dần chật, nhạc tăng nhịp, vỡ kính ở đỉnh. [Vật lý, Satisfying] | 45s | Hook: `1 -> 1024. WHEN DOES IT BREAK?`
+  - Ca Tối: Hạt sắt từ trường nhảy theo bass trầm (kiểu ferrofluid) — gai nhọn mọc rồi lặng theo nhịp, 4 chu kỳ. [Magic, Satisfying] | 40s | Hook: `BREATHE WITH IT`
 
 ### Tuần 2: Hỗn loạn & Trật tự (nín thở chờ đợi)
 
-| Ngày                 | Ca Sáng (Hóng kết quả)                                                                                                                                         | Ca Tối (Trầm lặng & Thôi miên)                                                                                                     |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **Ngày 8**           | **Vượt 10 lớp mê cung xoay tròn** — `LAYER 1/10`, mỗi lớp xoay nhanh hơn, 2 lần kẹt rồi thoát. 🔬👁 ⏱ 60s 🎯 `10 LAYERS. 1 EXIT.`                              | **"Clair de Lune" bóng chơi nhạc** (Debussy, public domain), piano trầm. 👁✨ ⏱ 60s 🎯 `HEADPHONES ON`                             |
-| **Ngày 9**           | **Bóng trong đa giác xoay: mỗi lần chạm thêm 1 cạnh** — tam giác → vòng tròn, `SIDES 3 → ∞`. 🔬👁 ⏱ 55s 🎯 `EVERY BOUNCE ADDS A SIDE`                          | **Đồng hồ cát hạt sáng** — 5.000 hạt chảy qua khe, hạt cuối rơi cùng tiếng chuông. 🔬✨ ⏱ 45s 🎯 `WAIT FOR THE LAST GRAIN`         |
-| **Ngày 10**          | **Trọng lực +10% mỗi lần chạm viền** — `G-FORCE 1.0x → 5x`, bóng nảy thấp dần rồi dính đáy. 🔬 ⏱ 50s 🎯 `GRAVITY GROWS EVERY BOUNCE`                           | **5 hành tinh vẽ ngôi sao 5 cánh** — vệt quỹ đạo tích lũy, hoàn thiện đúng giây cuối. 🔬✨ ⏱ 55s 🎯 `WHAT DO THE ORBITS DRAW?`     |
-| **Ngày 11**          | **Phản ứng dây chuyền: 1 tia lửa châm 500 quả bom** — mạng lưới sáng lan theo sóng, tỉ lệ cháy được tính từ khoảng cách. 🔬👁 ⏱ 55s 🎯 `ONE SPARK. 500 BOMBS.` | **Sóng nước giao thoa (Ripple)** — 3 nguồn sóng bật lần lượt, hoa văn nổi lên. 🔬✨ ⏱ 40s 🎯 `WATCH THE PATTERN APPEAR`            |
-| **Ngày 12**          | **Marble Race (Vàng, Bạc, Đồng, Bạch kim)** — đường đua zigzag đinh – dốc, đảo hạng liên tục, photo finish slow-mo. 🔬👁 ⏱ 55s 🎯 `PICK YOUR MARBLE`           | **1.000 hạt tụ thành hình ẩn (Cây thông Noel vàng ấm)** — tụ từng tầng, ngôi sao sáng cuối cùng. ✨ ⏱ 45s 🎯 `WHAT IS IT FORMING?` |
-| **Ngày 13**          | **Bài toán 3 vật thể (Three-Body)** — 3 sao, vệt quỹ đạo, bao lâu thì 1 sao bị văng khỏi hệ, `ORBIT 0:00`. 🔬 ⏱ 60s 🎯 `HOW LONG CAN 3 STARS SURVIVE?`         | **"Greensleeves" Music box xanh đêm** (public domain). 👁✨ ⏱ 50s 🎯 `LET THE CHAOS SETTLE`                                        |
-| **Ngày 14** _(hero)_ | **Hộp thu nhỏ ép 40 quả bóng** — hộp co lại 100% → 0%, bóng bị nén, nổ tung ở cuối. 🔬👁 ⏱ 55s 🎯 `40 BALLS. SHRINKING BOX.`                                   | **Vòng tròn neon quay ngược chiều (Perfect Loop)** — 2 chu kỳ 20s nối liền mạch. 👁✨ ⏱ 40s 🎯 `WATCH THE LOOP CLOSE`              |
+- **Ngày 8**
+  - Ca Sáng: Vượt 10 lớp mê cung xoay tròn — `LAYER 1/10`, mỗi lớp xoay nhanh hơn, 2 lần kẹt rồi thoát. [Vật lý, Satisfying] | 60s | Hook: `10 LAYERS. 1 EXIT.`
+  - Ca Tối: "Clair de Lune" bóng chơi nhạc (Debussy, public domain), piano trầm. [Satisfying, Magic] | 60s | Hook: `HEADPHONES ON`
+- **Ngày 9**
+  - Ca Sáng: Bóng trong đa giác xoay: mỗi lần chạm thêm 1 cạnh — tam giác -> vòng tròn, `SIDES 3 -> ∞`. [Vật lý, Satisfying] | 55s | Hook: `EVERY BOUNCE ADDS A SIDE`
+  - Ca Tối: Đồng hồ cát hạt sáng — 5.000 hạt chảy qua khe, hạt cuối rơi cùng tiếng chuông. [Vật lý, Magic] | 45s | Hook: `WAIT FOR THE LAST GRAIN`
+- **Ngày 10**
+  - Ca Sáng: Trọng lực +10% mỗi lần chạm viền — `G-FORCE 1.0x -> 5x`, bóng nảy thấp dần rồi dính đáy. [Vật lý] | 50s | Hook: `GRAVITY GROWS EVERY BOUNCE`
+  - Ca Tối: 5 hành tinh vẽ ngôi sao 5 cánh — vệt quỹ đạo tích lũy, hoàn thiện đúng giây cuối. [Vật lý, Magic] | 55s | Hook: `WHAT DO THE ORBITS DRAW?`
+- **Ngày 11**
+  - Ca Sáng: Phản ứng dây chuyền: 1 tia lửa châm 500 quả bom — mạng lưới sáng lan theo sóng, tỉ lệ cháy được tính từ khoảng cách. [Vật lý, Satisfying] | 55s | Hook: `ONE SPARK. 500 BOMBS.`
+  - Ca Tối: Sóng nước giao thoa (Ripple) — 3 nguồn sóng bật lần lượt, hoa văn nổi lên. [Vật lý, Magic] | 40s | Hook: `WATCH THE PATTERN APPEAR`
+- **Ngày 12**
+  - Ca Sáng: Marble Race (Vàng, Bạc, Đồng, Bạch kim) — đường đua zigzag đinh – dốc, đảo hạng liên tục, photo finish slow-mo. [Vật lý, Satisfying] | 55s | Hook: `PICK YOUR MARBLE`
+  - Ca Tối: 1.000 hạt tụ thành hình ẩn (Cây thông Noel vàng ấm) — tụ từng tầng, ngôi sao sáng cuối cùng. [Magic] | 45s | Hook: `WHAT IS IT FORMING?`
+- **Ngày 13**
+  - Ca Sáng: Bài toán 3 vật thể (Three-Body) — 3 sao, vệt quỹ đạo, bao lâu thì 1 sao bị văng khỏi hệ, `ORBIT 0:00`. [Vật lý] | 60s | Hook: `HOW LONG CAN 3 STARS SURVIVE?`
+  - Ca Tối: "Greensleeves" Music box xanh đêm (public domain). [Satisfying, Magic] | 50s | Hook: `LET THE CHAOS SETTLE`
+- **Ngày 14 (hero)**
+  - Ca Sáng: Hộp thu nhỏ ép 40 quả bóng — hộp co lại 100% -> 0%, bóng bị nén, nổ tung ở cuối. [Vật lý, Satisfying] | 55s | Hook: `40 BALLS. SHRINKING BOX.`
+  - Ca Tối: Vòng tròn neon quay ngược chiều (Perfect Loop) — 2 chu kỳ 20s nối liền mạch. [Satisfying, Magic] | 40s | Hook: `WATCH THE LOOP CLOSE`
 
 ### Tuần 3: Không thể tin được (Impossible)
 
-| Ngày                 | Ca Sáng (Hóng kết quả)                                                                                                                                      | Ca Tối (Trầm lặng & Thôi miên)                                                                                                        |
-| :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
-| **Ngày 15**          | **Swarm War Balanced: Đỏ rượu vs Xanh băng đến 200** — đảo chiều dẫn ≥ 3 lần, 10 giây cuối cách nhau 1–2 điểm. 👁🔬 ⏱ 60s 🎯 `WHO HITS 200 FIRST?`          | **Bánh răng đồng hồ phát sáng** — các bánh răng khớp dần kèm tiếng tích tắc, cuối cùng cả hệ quay. 🔬👁 ⏱ 50s 🎯 `ONE GEAR AT A TIME` |
-| **Ngày 16**          | **Cú Twist đảo trọng lực ở giây ~25** — bóng rơi gần chạm đáy thì trọng lực đảo, bay vút lên trần; thông báo `GRAVITY FLIPPED`. 🔬 ⏱ 50s 🎯 `DON'T BLINK`   | **"Moonlight Sonata" (chương 1) bóng chơi nhạc** (Beethoven, public domain), piano trầm. 👁✨ ⏱ 60s 🎯 `JUST LISTEN`                  |
-| **Ngày 17**          | **Bóng trắng khổng lồ (giáp 100 mảnh) vs 100 chấm xanh** — `ARMOR 100 → 0`, mảnh giáp cuối cứng nhất. 🔬👁 ⏱ 60s 🎯 `1 vs 100`                              | **Dây đàn xoay vẽ trái tim (string art cardioid)** — thêm 200 sợi dây. ✨👁 ⏱ 50s 🎯 `WHAT ARE THE STRINGS DRAWING?`                  |
-| **Ngày 18**          | **Tốc độ giảm dần đến khi đóng băng giữa không trung đúng giây ~55** — `SPEED 100% → 0%`, nhạc hạ cao độ theo. 🔬✨ ⏱ 55s 🎯 `EVERYTHING SLOWS DOWN`        | **Mưa ánh sáng (Neon Rain) kalimba** — mỗi giọt là một nốt pentatonic, dày dần rồi thưa. ✨👁 ⏱ 45s 🎯 `RAIN YOU CAN HEAR`            |
-| **Ngày 19**          | **Chùm tia quét xóa gạch cùng màu** — lưới 12×20 gạch 5 màu, quét lần lượt từng màu, còn đúng 1 viên cuối. 👁 ⏱ 55s 🎯 `WHICH BRICK SURVIVES?`              | **Quả cầu pha lê 3D kinh tuyến xoay chậm** — kinh tuyến sáng dần. ✨👁 ⏱ 40s 🎯 `SLOW. SMOOTH. PERFECT.`                              |
-| **Ngày 20**          | **Phễu tắc nghẽn: 5.000 bi chảy qua cổ phễu** — bi chảy, rồi hình thành "vòm" làm tắc. Có tắc không, tắc lúc nào? `FLOW RATE ↓`. 🔬 ⏱ 60s 🎯 `WILL IT JAM?` | **"Canon in D" Music box** (Pachelbel, public domain, seamless loop). 👁✨ ⏱ 60s 🎯 `WATCH UNTIL IT LOOPS`                            |
-| **Ngày 21** _(hero)_ | **Cuộc đua 2 quy luật: Nhân bản đều vs Tăng kích thước** — ai lấp đầy khung trước, đảo chiều ≥ 2 lần. 🔬👁 ⏱ 55s 🎯 `COPY vs GROW`                          | **Hạt ánh sáng tụ thành hình ẩn (Mặt trăng khuyết)** — ambient cực trầm. ✨ ⏱ 45s 🎯 `WHAT IS IT FORMING?`                            |
+- **Ngày 15**
+  - Ca Sáng: Swarm War Balanced: Đỏ rượu vs Xanh băng đến 200 — đảo chiều dẫn >= 3 lần, 10 giây cuối cách nhau 1–2 điểm. [Satisfying, Vật lý] | 60s | Hook: `WHO HITS 200 FIRST?`
+  - Ca Tối: Bánh răng đồng hồ phát sáng — các bánh răng khớp dần kèm tiếng tích tắc, cuối cùng cả hệ quay. [Vật lý, Satisfying] | 50s | Hook: `ONE GEAR AT A TIME`
+- **Ngày 16**
+  - Ca Sáng: Cú Twist đảo trọng lực ở giây ~25 — bóng rơi gần chạm đáy thì trọng lực đảo, bay vút lên trần; thông báo `GRAVITY FLIPPED`. [Vật lý] | 50s | Hook: `DON'T BLINK`
+  - Ca Tối: "Moonlight Sonata" (chương 1) bóng chơi nhạc (Beethoven, public domain), piano trầm. [Satisfying, Magic] | 60s | Hook: `JUST LISTEN`
+- **Ngày 17**
+  - Ca Sáng: Bóng trắng khổng lồ (giáp 100 mảnh) vs 100 chấm xanh — `ARMOR 100 -> 0`, mảnh giáp cuối cứng nhất. [Vật lý, Satisfying] | 60s | Hook: `1 vs 100`
+  - Ca Tối: Dây đàn xoay vẽ trái tim (string art cardioid) — thêm 200 sợi dây. [Magic, Satisfying] | 50s | Hook: `WHAT ARE THE STRINGS DRAWING?`
+- **Ngày 18**
+  - Ca Sáng: Tốc độ giảm dần đến khi đóng băng giữa không trung đúng giây ~55 — `SPEED 100% -> 0%`, nhạc hạ cao độ theo. [Vật lý, Magic] | 55s | Hook: `EVERYTHING SLOWS DOWN`
+  - Ca Tối: Mưa ánh sáng (Neon Rain) kalimba — mỗi giọt là một nốt pentatonic, dày dần rồi thưa. [Magic, Satisfying] | 45s | Hook: `RAIN YOU CAN HEAR`
+- **Ngày 19**
+  - Ca Sáng: Chùm tia quét xóa gạch cùng màu — lưới 12x20 gạch 5 màu, quét lần lượt từng màu, còn đúng 1 viên cuối. [Satisfying] | 55s | Hook: `WHICH BRICK SURVIVES?`
+  - Ca Tối: Quả cầu pha lê 3D kinh tuyến xoay chậm — kinh tuyến sáng dần. [Magic, Satisfying] | 40s | Hook: `SLOW. SMOOTH. PERFECT.`
+- **Ngày 20**
+  - Ca Sáng: Phễu tắc nghẽn: 5.000 bi chảy qua cổ phễu — bi chảy, rồi hình thành "vòm" làm tắc. Có tắc không, tắc lúc nào? `FLOW RATE ↓`. [Vật lý] | 60s | Hook: `WILL IT JAM?`
+  - Ca Tối: "Canon in D" Music box (Pachelbel, public domain, seamless loop). [Satisfying, Magic] | 60s | Hook: `WATCH UNTIL IT LOOPS`
+- **Ngày 21 (hero)**
+  - Ca Sáng: Cuộc đua 2 quy luật: Nhân bản đều vs Tăng kích thước — ai lấp đầy khung trước, đảo chiều >= 2 lần. [Vật lý, Satisfying] | 55s | Hook: `COPY vs GROW`
+  - Ca Tối: Hạt ánh sáng tụ thành hình ẩn (Mặt trăng khuyết) — ambient cực trầm. [Magic] | 45s | Hook: `WHAT IS IT FORMING?`
 
 ### Tuần 4: Cao trào Giao thừa & Tổng kết Thương hiệu
 
-| Ngày                 | Ca Sáng (Hóng kết quả)                                                                                                                                           | Ca Tối (Trầm lặng & Thôi miên)                                                                                                       |
-| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| **Ngày 22**          | **Núi cát: thêm từng hạt, khi nào sập?** — tuyết lở tự tổ chức, `GRAINS 0 → 3000`, lần sạt lớn ở cuối. 🔬👁 ⏱ 60s 🎯 `WHICH GRAIN TRIGGERS THE COLLAPSE?`        | **Pháo hoa vật lý (Slow-mo)** kèm tiếng chuông ngân — 5 quả leo thang, quả cuối nhiều tầng. 🔬✨ ⏱ 50s 🎯 `SLOW MOTION. BIG FINALE.` |
-| **Ngày 23**          | **Lỗ đen hút 200 hạt theo quỹ đạo xoắn ốc** — `CONSUMED 0/200`, quỹ đạo thu hẹp dần. 🔬✨ ⏱ 55s 🎯 `NOTHING ESCAPES`                                             | **"Auld Lang Syne" bóng chơi nhạc** (public domain, vàng đồng - đen). 👁✨ ⏱ 55s 🎯 `ONE LAST SONG OF THE YEAR`                      |
-| **Ngày 24**          | **Vượt 10 cánh cửa vòng tròn quay ngược chiều** — `DOOR 1/10`, bóng chờ đúng khe. 🔬👁 ⏱ 60s 🎯 `10 DOORS. 1 CHANCE.`                                            | **Con lắc kép (Double Pendulum)** vẽ quỹ đạo hỗn loạn, vệt 2 màu tích lũy. 🔬✨ ⏱ 60s 🎯 `ORDER FROM CHAOS?`                         |
-| **Ngày 25**          | **Plinko kèo theo comment** — người xem chọn ô A/B/C ở bình luận, bóng rơi vào ô nào thì "người thắng" được ghim tên. 🔬 ⏱ 60s 🎯 `YOUR COMMENT PICKED THE SLOT` | **Hồ ánh sáng vô cực** trôi mượt như dải ngân hà, loop liền mạch. ✨👁 ⏱ 60s 🎯 `FALL INTO THE LIGHT`                                |
-| **Ngày 26**          | **Phá số 2026 để lộ 2027 bên trong** — 2026 làm từ ~300 viên gạch, `REVEAL 0% → 100%`. 🔬👁✨ ⏱ 55s 🎯 `WHAT'S INSIDE 2026?`                                     | **"Dance of the Sugar Plum Fairy" (celesta)** (Tchaikovsky, public domain). ✨👁 ⏱ 50s 🎯 `MAGIC IN 50 SECONDS`                      |
-| **Ngày 27**          | **Bức tường Domino ánh sáng xoắn ốc** — ~400 quân đổ lan từ ngoài vào tâm, tâm sáng lên. 🔬👁 ⏱ 60s 🎯 `ONE PUSH. 400 DOMINOES.`                                 | **1.500 hạt tụ thành chữ "2027"** — tụ từng chữ số. ✨ ⏱ 45s 🎯 `WHAT IS IT FORMING?`                                                |
-| **Ngày 28** _(hero)_ | **Swarm War chốt năm: Team 2026 vs Team 2027** — giằng co sát nút, 2027 thắng ở khoảnh khắc cuối. 👁🔬 ⏱ 60s 🎯 `2026 vs 2027`                                   | **Đồng hồ cơ học phát sáng** — kim giây chạy đúng 60s về 12 giờ, tích tắc trầm. 🔬✨ ⏱ 60s 🎯 `WATCH IT HIT MIDNIGHT`                |
-| **Ngày 29**          | **Perfect Fit: khối 3D xếp vào hộp** — `FIT 0% → 100%`, khối cuối vừa khít. 👁🔬 ⏱ 55s 🎯 `DOES THE LAST PIECE FIT?`                                             | **Tuyển tập 3 vòng lặp đẹp nhất tháng** — 3 đoạn × 20s cross-fade, piano liền mạch. 👁✨ ⏱ 60s 🎯 `THE 3 BEST LOOPS OF THE MONTH`    |
-| **Ngày 30**          | **Stress Test: 300 quả bóng vào 1 vòng tròn** — `BALLS 0/300`, vòng đầy dần rồi nở ra/vỡ. 🔬👁 ⏱ 60s 🎯 `WHICH BALL BREAKS IT?`                                  | **Bình yên đầu năm:** 1 quả cầu sáng nảy cực chậm, tiếng chuông, outro dài. ✨👁 ⏱ 60s 🎯 `START THE YEAR SLOW`                      |
-
----
+- **Ngày 22**
+  - Ca Sáng: Núi cát: thêm từng hạt, khi nào sập? — tuyết lở tự tổ chức, `GRAINS 0 -> 3000`, lần sạt lớn ở cuối. [Vật lý, Satisfying] | 60s | Hook: `WHICH GRAIN TRIGGERS THE COLLAPSE?`
+  - Ca Tối: Pháo hoa vật lý (Slow-mo) kèm tiếng chuông ngân — 5 quả leo thang, quả cuối nhiều tầng. [Vật lý, Magic] | 50s | Hook: `SLOW MOTION. BIG FINALE.`
+- **Ngày 23**
+  - Ca Sáng: Lỗ đen hút 200 hạt theo quỹ đạo xoắn ốc — `CONSUMED 0/200`, quỹ đạo thu hẹp dần. [Vật lý, Magic] | 55s | Hook: `NOTHING ESCAPES`
+  - Ca Tối: "Auld Lang Syne" bóng chơi nhạc (public domain, vàng đồng - đen). [Satisfying, Magic] | 55s | Hook: `ONE LAST SONG OF THE YEAR`
+- **Ngày 24**
+  - Ca Sáng: Vượt 10 cánh cửa vòng tròn quay ngược chiều — `DOOR 1/10`, bóng chờ đúng khe. [Vật lý, Satisfying] | 60s | Hook: `10 DOORS. 1 CHANCE.`
+  - Ca Tối: Con lắc kép (Double Pendulum) vẽ quỹ đạo hỗn loạn, vệt 2 màu tích lũy. [Vật lý, Magic] | 60s | Hook: `ORDER FROM CHAOS?`
+- **Ngày 25**
+  - Ca Sáng: Plinko kèo theo comment — người xem chọn ô A/B/C ở bình luận, bóng rơi vào ô nào thì "người thắng" được ghim tên. [Vật lý] | 60s | Hook: `YOUR COMMENT PICKED THE SLOT`
+  - Ca Tối: Hồ ánh sáng vô cực trôi mượt như dải ngân hà, loop liền mạch. [Magic, Satisfying] | 60s | Hook: `FALL INTO THE LIGHT`
+- **Ngày 26**
+  - Ca Sáng: Phá số 2026 để lộ 2027 bên trong — 2026 làm từ ~300 viên gạch, `REVEAL 0% -> 100%`. [Vật lý, Satisfying, Magic] | 55s | Hook: `WHAT'S INSIDE 2026?`
+  - Ca Tối: "Dance of the Sugar Plum Fairy" (celesta) (Tchaikovsky, public domain). [Magic, Satisfying] | 50s | Hook: `MAGIC IN 50 SECONDS`
+- **Ngày 27**
+  - Ca Sáng: Bức tường Domino ánh sáng xoắn ốc — ~400 quân đổ lan từ ngoài vào tâm, tâm sáng lên. [Vật lý, Satisfying] | 60s | Hook: `ONE PUSH. 400 DOMINOES.`
+  - Ca Tối: 1.500 hạt tụ thành chữ "2027" — tụ từng chữ số. [Magic] | 45s | Hook: `WHAT IS IT FORMING?`
+- **Ngày 28 (hero)**
+  - Ca Sáng: Swarm War chốt năm: Team 2026 vs Team 2027 — giằng co sát nút, 2027 thắng ở khoảnh khắc cuối. [Satisfying, Vật lý] | 60s | Hook: `2026 vs 2027`
+  - Ca Tối: Đồng hồ cơ học phát sáng — kim giây chạy đúng 60s về 12 giờ, tích tắc trầm. [Vật lý, Magic] | 60s | Hook: `WATCH IT HIT MIDNIGHT`
+- **Ngày 29**
+  - Ca Sáng: Perfect Fit: khối 3D xếp vào hộp — `FIT 0% -> 100%`, khối cuối vừa khít. [Satisfying, Vật lý] | 55s | Hook: `DOES THE LAST PIECE FIT?`
+  - Ca Tối: Tuyển tập 3 vòng lặp đẹp nhất tháng — 3 đoạn x 20s cross-fade, piano liền mạch. [Satisfying, Magic] | 60s | Hook: `THE 3 BEST LOOPS OF THE MONTH`
+- **Ngày 30**
+  - Ca Sáng: Stress Test: 300 quả bóng vào 1 vòng tròn — `BALLS 0/300`, vòng đầy dần rồi nở ra/vỡ. [Vật lý, Satisfying] | 60s | Hook: `WHICH BALL BREAKS IT?`
+  - Ca Tối: Bình yên đầu năm: 1 quả cầu sáng nảy cực chậm, tiếng chuông, outro dài. [Magic, Satisfying] | 60s | Hook: `START THE YEAR SLOW`
 
 ## 6. Quy chuẩn Caption, Pinned Comment & Hashtag
 
