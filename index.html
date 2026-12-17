@@ -1,13 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RONALDO vs MESSI: Swarm War (200 Overload)</title>
+  <title>Escaping the Circle — Dark Luxury Simulation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -17,876 +17,577 @@
 
     body {
       margin: 0;
-      padding: 12px;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #111827 0%, #05070c 72%);
-      font-family: 'Inter', sans-serif;
-      color: #f8fafc;
+      background: #05070c;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #e2e8f0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow-x: hidden;
+      gap: 16px;
+      padding: 16px;
     }
 
-    /* 9:16 Vertical Reels Frame */
-    .reel-frame {
+    /* Khung dọc 9:16 chuẩn Reels / TikTok */
+    .stage-frame {
       position: relative;
       width: 100%;
       max-width: 390px;
       aspect-ratio: 9 / 16;
       background: #07090f;
-      border-radius: 28px;
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow:
-        0 28px 70px rgba(0, 0, 0, 0.85),
-        0 0 42px rgba(244, 63, 94, 0.16),
-        0 0 42px rgba(56, 189, 248, 0.16);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .glow-ronaldo {
-      text-shadow: 0 0 14px rgba(244, 63, 94, 0.9);
-    }
-
-    .glow-messi {
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
-    }
-
-    .glow-amber {
-      text-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
-    }
-
-    /* Pressure / Overload Bar */
-    .pressure-track {
-      height: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      position: relative;
-    }
-
-    .pressure-fill {
-      height: 100%;
-      width: 1%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f43f5e, #a855f7, #38bdf8);
-      box-shadow: 0 0 16px rgba(168, 85, 247, 0.8);
-      transition: width 0.08s linear;
-    }
-
-    .pressure-critical {
-      background: linear-gradient(90deg, #f59e0b, #fde047, #ffffff) !important;
-      box-shadow: 0 0 22px rgba(253, 224, 71, 0.95) !important;
-      animation: pulseBar 0.25s infinite alternate ease-in-out;
-    }
-
-    @keyframes pulseBar {
-      0% { filter: brightness(1); }
-      100% { filter: brightness(1.45); }
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(56, 189, 248, 0.06);
     }
 
     canvas {
       display: block;
       width: 100%;
       height: 100%;
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
-
-    /* Flash overlay on shatter */
-    #flashOverlay {
-      position: absolute;
-      inset: 0;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 15;
-      transition: opacity 0.35s ease-out;
-    }
-
-    /* Controls below frame */
-    .controls-bar {
-      width: 100%;
-      max-width: 390px;
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ctrl-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .ctrl-btn:active {
-      transform: scale(0.95);
-    }
-
-    .ctrl-btn.primary {
-      background: linear-gradient(135deg, #f43f5e, #0ea5e9);
-      border: none;
-      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
-    }
-
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .winner-card {
-      animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
 <body>
 
-  <!-- 9:16 Reels Frame -->
-  <div class="reel-frame" id="reelFrame">
-    <!-- Full-frame canvas for orbs, box, shards & particles -->
-    <canvas id="simCanvas"></canvas>
+  <!-- KHUNG 9:16 SẠCH SẼ ĐỂ QUAY MÀN HÌNH -->
+  <div class="stage-frame">
+    <canvas id="sim"></canvas>
 
-    <!-- Micro-flash overlay for climax shatter -->
-    <div id="flashOverlay"></div>
-
-    <!-- Top HUD Overlay (Floating cleanly above the box) -->
-    <div class="relative z-10 px-4 pt-5 pb-2 pointer-events-none">
-      <div class="text-center mb-2">
-        <div class="text-[10px] font-extrabold tracking-[0.22em] text-slate-400 uppercase mb-0.5">
-          FOOTBALL LEGENDS • SWARM WAR
-        </div>
-        <div class="text-sm font-black tracking-tight text-white">
-          RONALDO vs MESSI — Who is the GOAT? 🐐
-        </div>
+    <!-- HUD tối giản, sang trọng bên trong khung -->
+    <div class="pointer-events-none absolute inset-x-0 top-7 flex flex-col items-center gap-2 px-6">
+      <div class="text-[10px] font-semibold tracking-[0.28em] text-sky-300/60 uppercase">
+        Escaping the Circle
       </div>
-
-      <!-- Huge Live Counters -->
-      <div class="grid grid-cols-2 gap-3 mb-2.5 bg-slate-950/60 backdrop-blur-md border border-white/10 rounded-2xl px-3.5 py-2">
-        <div class="flex flex-col items-start">
-          <span class="text-[10px] font-bold tracking-widest text-rose-400 uppercase flex items-center gap-1.5">
-            <span class="inline-block w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
-            RONALDO (CR7)
-          </span>
-          <span id="cr7CountText" class="text-3xl font-black tabular-nums leading-none text-rose-400 glow-ronaldo mt-0.5">1</span>
-        </div>
-
-        <div class="flex flex-col items-end">
-          <span class="text-[10px] font-bold tracking-widest text-sky-400 uppercase flex items-center gap-1.5">
-            MESSI (LM10)
-            <span class="inline-block w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
-          </span>
-          <span id="lm10CountText" class="text-3xl font-black tabular-nums leading-none text-sky-400 glow-messi mt-0.5">1</span>
-        </div>
+      <div class="flex items-baseline gap-4 text-xs tracking-[0.16em] text-slate-300/80 uppercase">
+        <span>Touches <strong id="hud-touches" class="font-semibold text-sky-300 tabular-nums">0</strong></span>
+        <span class="text-slate-600">•</span>
+        <span>Size <strong id="hud-size" class="font-semibold text-purple-300 tabular-nums">0%</strong></span>
       </div>
-
-      <!-- Overload Pressure Bar -->
-      <div>
-        <div class="flex justify-between items-center text-[11px] font-extrabold mb-1 px-0.5">
-          <span id="totalText" class="text-slate-200 tracking-wide">TOTAL: 2 / 200</span>
-          <span id="pressureLabel" class="text-slate-400 uppercase text-[10px] tracking-wider">KICKOFF</span>
-        </div>
-        <div class="pressure-track">
-          <div id="pressureFill" class="pressure-fill" style="width: 1%;"></div>
-        </div>
+      <div class="mt-1 h-[2px] w-36 overflow-hidden rounded-full bg-slate-800/80">
+        <div id="hud-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 to-purple-400 transition-all duration-150"></div>
       </div>
     </div>
 
-    <!-- Winner Overlay -->
-    <div id="winnerOverlay" class="hidden absolute inset-0 z-20 flex items-center justify-center p-5 bg-[#07090f]/65 backdrop-blur-sm">
-      <div class="winner-card w-full max-w-[290px] bg-slate-900/95 border border-white/15 rounded-3xl p-6 text-center shadow-2xl">
-        <div class="text-[10px] font-bold tracking-[0.25em] uppercase text-amber-300 mb-1">
-          FULL TIME • BOX SHATTERED! 🐐
-        </div>
-        <div id="winnerTitle" class="text-3xl font-black tracking-tight mb-2">
-          RONALDO WINS!
-        </div>
-        <div class="flex justify-center gap-4 text-sm font-bold mb-5 bg-black/40 rounded-xl py-2.5 border border-white/10">
-          <span class="text-rose-400">CR7: <span id="finalCR7" class="tabular-nums">0</span></span>
-          <span class="text-slate-600">|</span>
-          <span class="text-sky-400">LM10: <span id="finalLM10" class="tabular-nums">0</span></span>
-        </div>
-        <button id="overlayReplayBtn" class="ctrl-btn primary w-full py-3 text-sm mb-3">
-          ↻ Rematch!
-        </button>
-        <div class="text-xs font-semibold text-amber-300/95">
-          💬 Comment CR7 or LM10!
-        </div>
-      </div>
-    </div>
-
-    <!-- Subtle Bottom Watermark inside Reel -->
-    <div class="relative z-10 mt-auto pb-3 text-center pointer-events-none">
-      <span class="text-[10px] font-bold tracking-[0.16em] text-slate-500/85 uppercase">
-        Balanced Comeback • Underdog Boost 1.18x
-      </span>
+    <!-- Thông điệp Payoff tinh tế khi thoát ra -->
+    <div id="hud-escaped" class="pointer-events-none absolute inset-x-0 bottom-14 text-center opacity-0 transition-opacity duration-700">
+      <div class="text-[11px] font-medium tracking-[0.3em] text-sky-200/80 uppercase">Free at last</div>
     </div>
   </div>
 
-  <!-- External Clean Controls -->
-  <div class="controls-bar">
-    <button id="startBtn" class="ctrl-btn primary flex-1">▶ Kickoff Match</button>
-    <button id="soundBtn" class="ctrl-btn" title="Toggle Sound">🔊 ON</button>
-    <button id="speedBtn" class="ctrl-btn min-w-[54px]" title="Change Speed">1x</button>
+  <!-- BẢNG ĐIỀU KHIỂN ĐẶT BÊN NGOÀI KHUNG 9:16 -->
+  <div class="flex flex-wrap items-center justify-center gap-2.5 max-w-[390px] w-full">
+    <button id="btn-start"
+      class="px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/25 transition cursor-pointer">
+      Start
+    </button>
+
+    <button id="btn-sound"
+      class="px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-slate-900 text-slate-300 border border-slate-700/70 hover:border-slate-500 transition cursor-pointer">
+      Sound: ON
+    </button>
+
+    <div class="flex items-center rounded-full bg-slate-900 border border-slate-700/70 p-0.5">
+      <button data-speed="1" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/25 text-purple-200 transition cursor-pointer">1x</button>
+      <button data-speed="1.5" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">1.5x</button>
+      <button data-speed="2" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">2x</button>
+    </div>
   </div>
 
   <script>
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.enabled = true;
-        this.scale = [
-          261.63, 293.66, 329.63, 392.00, 440.00,
-          523.25, 587.33, 659.25, 783.99, 880.00,
-          1046.50
-        ];
-        this.noteIdx = 0;
-        this.lastWallSound = 0;
-        this.lastConvertSound = 0;
-      }
+    (() => {
+      // ==========================================
+      // 1. WEB AUDIO ENGINE (KALIMBA / MARIMBA + REVERB)
+      // ==========================================
+      let audioCtx = null;
+      let masterGain = null;
+      let reverbNode = null;
+      let soundEnabled = true;
+      let lastNoteTime = 0;
 
-      unlock() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+      // Thang âm C minor pentatonic trầm ấm, sang trọng
+      const SCALE = [
+        130.81, 155.56, 174.61, 196.00, 233.08, // C3, Eb3, F3, G3, Bb3
+        261.63, 311.13, 349.23, 392.00, 466.16, // C4, Eb4, F4, G4, Bb4
+        523.25                                   // C5
+      ];
+      let noteIdx = 0;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -16;
+          compressor.ratio.value = 6;
+          compressor.connect(audioCtx.destination);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundEnabled ? 0.65 : 0;
+          masterGain.connect(compressor);
+
+          // Reverb mượt 3.5 giây
+          const sampleRate = audioCtx.sampleRate;
+          const length = Math.floor(sampleRate * 3.5);
+          const impulse = audioCtx.createBuffer(2, length, sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = impulse.getChannelData(ch);
+            for (let i = 0; i < length; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2);
+            }
+          }
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = impulse;
+
+          const wetGain = audioCtx.createGain();
+          wetGain.gain.value = 0.42;
+          reverbNode.connect(wetGain);
+          wetGain.connect(masterGain);
         }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
       }
 
-      toggle() {
-        this.enabled = !this.enabled;
-        return this.enabled;
-      }
+      function playKalimbaNote(progress) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        // Rate-limit êm dịu để cao trào không bị rè/chói
+        if (now - lastNoteTime < 0.055) return;
+        lastNoteTime = now;
 
-      playWallHit(progress, isCR7) {
-        if (!this.enabled || !this.ctx) return;
-        const nowMs = performance.now();
-        const minGap = Math.max(24, 95 - progress * 70);
-        if (nowMs - this.lastWallSound < minGap) return;
-        this.lastWallSound = nowMs;
+        // Đi lên dần theo thang âm khi bóng lớn dần
+        const targetIdx = Math.min(
+          SCALE.length - 1,
+          Math.floor(progress * (SCALE.length - 1)) + (Math.random() < 0.35 ? 1 : 0)
+        );
+        noteIdx = Math.max(0, Math.min(SCALE.length - 1, targetIdx));
+        const freq = SCALE[noteIdx];
 
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        const baseFreq = this.scale[this.noteIdx % this.scale.length];
-        this.noteIdx = (this.noteIdx + (isCR7 ? 1 : 2)) % this.scale.length;
-        const pitchMult = 1 + progress * 0.35;
-
-        osc.type = isCR7 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(baseFreq * pitchMult, now);
-
-        const vol = Math.min(0.085, 0.035 + progress * 0.03);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(vol, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.16);
-      }
-
-      playConvert() {
-        if (!this.enabled || !this.ctx) return;
-        const nowMs = performance.now();
-        if (nowMs - this.lastConvertSound < 45) return;
-        this.lastConvertSound = nowMs;
-
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const overEnv = audioCtx.createGain();
 
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(659.25, now);
-        osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.06);
+        osc.frequency.setValueAtTime(freq, now);
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.045, now + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        // Họa âm gỗ nhẹ của kalimba / marimba
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
 
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        const vol = Math.max(0.08, 0.22 - progress * 0.06);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(vol, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+        overEnv.gain.setValueAtTime(0.0001, now);
+        overEnv.gain.linearRampToValueAtTime(vol * 0.22, now + 0.005);
+        overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+        osc.connect(env);
+        overtone.connect(overEnv);
+        overEnv.connect(env);
+
+        env.connect(masterGain);
+        env.connect(reverbNode);
+
         osc.start(now);
-        osc.stop(now + 0.1);
+        overtone.start(now);
+        osc.stop(now + 1.0);
+        overtone.stop(now + 0.2);
       }
 
-      playShatter() {
-        if (!this.enabled || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const chord = [130.81, 196.00, 261.63, 329.63, 392.00, 523.25, 659.25, 1046.50];
+      function playPayoffChord() {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        // Hợp âm Cm9 trầm ấm ngân dài
+        const chord = [130.81, 196.00, 233.08, 293.66, 311.13, 392.00];
         chord.forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = i < 2 ? 'sawtooth' : 'triangle';
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = i < 2 ? 'sine' : 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * (i < 2 ? 0.5 : 1.02), now + 1.1);
 
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(2400, now);
-          filter.frequency.exponentialRampToValueAtTime(300, now + 1.1);
+          const peak = i < 2 ? 0.14 : 0.065;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peak, now + 0.08 + i * 0.025);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
 
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(i < 2 ? 0.12 : 0.06, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          osc.connect(env);
+          env.connect(masterGain);
+          env.connect(reverbNode);
 
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 1.2);
+          osc.stop(now + 4.3);
         });
       }
-    }
 
-    const canvas = document.getElementById('simCanvas');
-    const ctx = canvas.getContext('2d');
-    const reelFrame = document.getElementById('reelFrame');
+      // ==========================================
+      // 2. CANVAS SETUP (390x693 CHÍNH XÁC 9:16)
+      // ==========================================
+      const canvas = document.getElementById('sim');
+      const ctx = canvas.getContext('2d');
+      const W = 390;
+      const H = 693;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
 
-    const cr7CountText = document.getElementById('cr7CountText');
-    const lm10CountText = document.getElementById('lm10CountText');
-    const totalText = document.getElementById('totalText');
-    const pressureLabel = document.getElementById('pressureLabel');
-    const pressureFill = document.getElementById('pressureFill');
-    const flashOverlay = document.getElementById('flashOverlay');
+      const hudTouches = document.getElementById('hud-touches');
+      const hudSize = document.getElementById('hud-size');
+      const hudBar = document.getElementById('hud-bar');
+      const hudEscaped = document.getElementById('hud-escaped');
+      const btnStart = document.getElementById('btn-start');
+      const btnSound = document.getElementById('btn-sound');
+      const speedBtns = document.querySelectorAll('.speed-btn');
 
-    const winnerOverlay = document.getElementById('winnerOverlay');
-    const winnerTitle = document.getElementById('winnerTitle');
-    const finalCR7 = document.getElementById('finalCR7');
-    const finalLM10 = document.getElementById('finalLM10');
-    const overlayReplayBtn = document.getElementById('overlayReplayBtn');
+      // ==========================================
+      // 3. TRẠNG THÁI MÔ PHỎNG
+      // ==========================================
+      const CX = W / 2;
+      const CY = H * 0.54;
+      const RING_R = 152;
+      const R_START = 10;
+      const R_BREAK = 128; // Kích thước phá vỡ vòng tròn đúng mốc 30s
+      const TARGET_SECONDS = 30;
+      const GRAVITY = 0.025;
 
-    const startBtn = document.getElementById('startBtn');
-    const soundBtn = document.getElementById('soundBtn');
-    const speedBtn = document.getElementById('speedBtn');
+      let state = 'idle'; // 'idle' | 'running' | 'escaped'
+      let speedMult = 1;
+      let touches = 0;
+      let elapsedSimSec = 0;
+      let ringPulse = 0;
+      let ringIntegrity = 1;
 
-    const audio = new SoundEngine();
+      let ball = {};
+      let trail = [];
+      let particles = [];
+      let ringShards = [];
+      let ambientDust = Array.from({ length: 24 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.6 + Math.random() * 1.1,
+        vy: -0.15 - Math.random() * 0.2,
+        a: 0.08 + Math.random() * 0.15
+      }));
 
-    const MAX_ORBS = 200;
-    const COLORS = {
-      cr7: { hex: '#f43f5e', glow: 'rgba(244, 63, 94, 0.85)', trail: 'rgba(244, 63, 94,', label: '7' },
-      lm10: { hex: '#38bdf8', glow: 'rgba(56, 189, 248, 0.85)', trail: 'rgba(56, 189, 248,', label: '10' }
-    };
-
-    let width = 390;
-    let height = 693;
-    let dpr = 1;
-    let box = { x: 45, y: 210, size: 300 };
-
-    let orbs = [];
-    let sparks = [];
-    let shards = [];
-    let running = false;
-    let shattered = false;
-    let winnerShown = false;
-    let shatterTimer = 0;
-    let slowMoTimer = 0;
-    let screenShake = 0;
-
-    let simSpeed = 1;
-    const speedOptions = [1, 1.5, 2];
-    let speedIdx = 0;
-    let lastTime = 0;
-    let elapsed = 0;
-
-    function resize() {
-      const rect = reelFrame.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width || 390;
-      height = rect.height || 693;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const boxSize = Math.min(width * 0.82, height * 0.48);
-      box.size = boxSize;
-      box.x = (width - boxSize) / 2;
-      box.y = height * 0.54 - boxSize / 2;
-    }
-
-    function createOrb(team, x, y, vx, vy) {
-      return {
-        team,
-        x,
-        y,
-        vx,
-        vy,
-        r: 7.4, // Slightly bigger so number 7 and 10 stay crisp & readable
-        spawnCooldown: 0.38,
-        convertCooldown: 0.14,
-        trail: []
-      };
-    }
-
-    function resetSimulation() {
-      orbs = [];
-      sparks = [];
-      shards = [];
-      shattered = false;
-      winnerShown = false;
-      shatterTimer = 0;
-      slowMoTimer = 0;
-      screenShake = 0;
-      elapsed = 0;
-      winnerOverlay.classList.add('hidden');
-      flashOverlay.style.opacity = '0';
-
-      const cx = box.x + box.size / 2;
-      const cy = box.y + box.size / 2;
-      orbs.push(createOrb('cr7', cx - box.size * 0.24, cy - 10, 185, 145));
-      orbs.push(createOrb('lm10', cx + box.size * 0.24, cy + 10, -175, -155));
-      updateHUD();
-    }
-
-    function getCounts() {
-      let cr7Count = 0;
-      let lm10Count = 0;
-      for (let i = 0; i < orbs.length; i++) {
-        if (orbs[i].team === 'cr7') cr7Count++;
-        else lm10Count++;
-      }
-      return { cr7Count, lm10Count };
-    }
-
-    function updateHUD() {
-      const { cr7Count, lm10Count } = getCounts();
-      const total = cr7Count + lm10Count;
-      const pct = Math.min(100, (total / MAX_ORBS) * 100);
-
-      cr7CountText.textContent = cr7Count;
-      lm10CountText.textContent = lm10Count;
-      totalText.textContent = `TOTAL: ${total} / ${MAX_ORBS}`;
-      pressureFill.style.width = `${Math.max(1, pct)}%`;
-
-      if (shattered) {
-        pressureLabel.textContent = 'FULL TIME!';
-        pressureLabel.className = 'text-amber-300 glow-amber uppercase text-[10px] tracking-wider font-black';
-        pressureFill.classList.add('pressure-critical');
-      } else if (pct >= 75) {
-        pressureLabel.textContent = 'EXTRA TIME!';
-        pressureLabel.className = 'text-amber-300 glow-amber uppercase text-[10px] tracking-wider font-black';
-        pressureFill.classList.add('pressure-critical');
-      } else if (pct >= 40) {
-        pressureLabel.textContent = 'HEATING UP';
-        pressureLabel.className = 'text-rose-300 uppercase text-[10px] tracking-wider font-bold';
-        pressureFill.classList.remove('pressure-critical');
-      } else {
-        pressureLabel.textContent = 'KICKOFF';
-        pressureLabel.className = 'text-slate-400 uppercase text-[10px] tracking-wider font-bold';
-        pressureFill.classList.remove('pressure-critical');
-      }
-    }
-
-    function spawnSparks(x, y, color, count = 6, speed = 130) {
-      if (sparks.length > 220) return;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const spd = (0.3 + Math.random() * 0.85) * speed;
-        sparks.push({
-          x,
-          y,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd,
-          life: 1,
-          decay: 2.2 + Math.random() * 1.8,
-          size: 1.8 + Math.random() * 2.4,
-          color
-        });
-      }
-    }
-
-    function triggerBoxShatter() {
-      shattered = true;
-      slowMoTimer = 0.22;
-      screenShake = 18;
-      audio.playShatter();
-
-      flashOverlay.style.opacity = '0.85';
-      setTimeout(() => { flashOverlay.style.opacity = '0'; }, 65);
-
-      const cx = box.x + box.size / 2;
-      const cy = box.y + box.size / 2;
-      const segmentsPerSide = 8;
-      const segLen = box.size / segmentsPerSide;
-
-      const addShard = (sx, sy, isHorizontal) => {
-        const angle = Math.atan2(sy - cy, sx - cx) + (Math.random() - 0.5) * 0.45;
-        const spd = 180 + Math.random() * 340;
-        shards.push({
-          x: sx,
-          y: sy,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd,
-          len: segLen * 0.92,
-          angle: isHorizontal ? 0 : Math.PI / 2,
-          vAngle: (Math.random() - 0.5) * 14,
-          life: 1,
-          color: Math.random() > 0.4 ? '#fde047' : '#ffffff'
-        });
-      };
-
-      for (let i = 0; i < segmentsPerSide; i++) {
-        const offset = (i + 0.5) * segLen;
-        addShard(box.x + offset, box.y, true);
-        addShard(box.x + offset, box.y + box.size, true);
-        addShard(box.x, box.y + offset, false);
-        addShard(box.x + box.size, box.y + offset, false);
+      function resetSim() {
+        const angle = -Math.PI * 0.32;
+        const speed = 1.9;
+        ball = {
+          x: CX - 26,
+          y: CY - 34,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: R_START
+        };
+        trail = [];
+        particles = [];
+        ringShards = [];
+        touches = 0;
+        elapsedSimSec = 0;
+        ringPulse = 0;
+        ringIntegrity = 1;
+        hudEscaped.style.opacity = '0';
+        updateHUD();
       }
 
-      for (let i = 0; i < orbs.length; i++) {
-        const o = orbs[i];
-        const dx = o.x - cx;
-        const dy = o.y - cy;
-        const dist = Math.hypot(dx, dy) || 1;
-        const burst = 260 + Math.random() * 240;
-        o.vx = (dx / dist) * burst + (Math.random() - 0.5) * 120;
-        o.vy = (dy / dist) * burst + (Math.random() - 0.5) * 120;
+      function updateHUD() {
+        const pct = Math.min(100, Math.round(((ball.r - R_START) / (R_BREAK - R_START)) * 100));
+        hudTouches.textContent = touches;
+        hudSize.textContent = `${pct}%`;
+        hudBar.style.width = `${pct}%`;
       }
 
-      updateHUD();
-    }
-
-    function showWinner() {
-      winnerShown = true;
-      const { cr7Count, lm10Count } = getCounts();
-
-      finalCR7.textContent = cr7Count;
-      finalLM10.textContent = lm10Count;
-
-      if (cr7Count > lm10Count) {
-        winnerTitle.textContent = 'RONALDO WINS! 👑';
-        winnerTitle.className = 'text-2xl font-black tracking-tight mb-2 text-rose-500 glow-ronaldo';
-      } else if (lm10Count > cr7Count) {
-        winnerTitle.textContent = 'MESSI WINS! 👑';
-        winnerTitle.className = 'text-2xl font-black tracking-tight mb-2 text-sky-400 glow-messi';
-      } else {
-        winnerTitle.textContent = 'BOTH ARE GOATS! 🐐';
-        winnerTitle.className = 'text-2xl font-black tracking-tight mb-2 text-amber-300 glow-amber';
+      function spawnBounceParticles(x, y, nx, ny, progress) {
+        const count = 6 + Math.floor(progress * 6);
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * 1.6;
+          const baseAngle = Math.atan2(-ny, -nx) + spread;
+          const spd = 0.8 + Math.random() * 2.2;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(baseAngle) * spd,
+            vy: Math.sin(baseAngle) * spd,
+            r: 1.2 + Math.random() * 1.8,
+            alpha: 0.75,
+            decay: 0.02 + Math.random() * 0.015,
+            color: Math.random() < 0.7 ? '#38bdf8' : '#c084fc'
+          });
+        }
       }
 
-      winnerOverlay.classList.remove('hidden');
-    }
+      function triggerEscape() {
+        state = 'escaped';
+        ringIntegrity = 0;
+        hudEscaped.style.opacity = '1';
+        playPayoffChord();
 
-    function stepPhysics(dt) {
-      const progress = Math.min(1, orbs.length / MAX_ORBS);
-      const speedMult = shattered ? 1 : (1 + progress * 0.45);
-      const newOrbs = [];
+        // Tạo các mảnh ánh sáng vòng tròn tan nhẹ (không chói gắt)
+        const shardCount = 90;
+        for (let i = 0; i < shardCount; i++) {
+          const a = (i / shardCount) * Math.PI * 2;
+          const sx = CX + Math.cos(a) * RING_R;
+          const sy = CY + Math.sin(a) * RING_R;
+          const outSpeed = 0.7 + Math.random() * 2.4;
+          ringShards.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(a) * outSpeed + (Math.random() - 0.5) * 0.5,
+            vy: Math.sin(a) * outSpeed + (Math.random() - 0.5) * 0.5,
+            r: 1.4 + Math.random() * 2.2,
+            alpha: 0.85,
+            decay: 0.008 + Math.random() * 0.008,
+            color: i % 3 === 0 ? '#c084fc' : '#38bdf8'
+          });
+        }
 
-      let { cr7Count, lm10Count } = getCounts();
+        // Đẩy quả bóng lướt mượt ra ngoài theo hướng đang chuyển động
+        const outAngle = Math.atan2(ball.y - CY, ball.x - CX);
+        ball.vx = Math.cos(outAngle) * 3.6;
+        ball.vy = Math.sin(outAngle) * 3.6;
+      }
 
-      for (let i = 0; i < orbs.length; i++) {
-        const o = orbs[i];
-        if (o.spawnCooldown > 0) o.spawnCooldown -= dt;
-        if (o.convertCooldown > 0) o.convertCooldown -= dt;
+      // ==========================================
+      // 4. VÒNG LẶP VẬT LÝ & RENDER
+      // ==========================================
+      let lastTime = performance.now();
 
-        o.trail.push({ x: o.x, y: o.y });
-        const maxTrail = orbs.length > 90 ? 4 : 8;
-        if (o.trail.length > maxTrail) o.trail.shift();
+      function stepPhysics(dt) {
+        // Lưu vệt chuyển động (motion trail)
+        trail.push({ x: ball.x, y: ball.y, r: ball.r });
+        if (trail.length > 18) trail.shift();
 
-        o.x += o.vx * dt * speedMult;
-        o.y += o.vy * dt * speedMult;
+        if (state === 'running') {
+          elapsedSimSec += dt / 60;
+          ball.vy += GRAVITY * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
 
-        if (!shattered) {
-          let hitWall = false;
-          if (o.x - o.r < box.x) { o.x = box.x + o.r; o.vx = Math.abs(o.vx); hitWall = true; }
-          else if (o.x + o.r > box.x + box.size) { o.x = box.x + box.size - o.r; o.vx = -Math.abs(o.vx); hitWall = true; }
+          const dx = ball.x - CX;
+          const dy = ball.y - CY;
+          const dist = Math.hypot(dx, dy);
 
-          if (o.y - o.r < box.y) { o.y = box.y + o.r; o.vy = Math.abs(o.vy); hitWall = true; }
-          else if (o.y + o.r > box.y + box.size) { o.y = box.y + box.size - o.r; o.vy = -Math.abs(o.vy); hitWall = true; }
+          if (dist + ball.r >= RING_R) {
+            const nx = dx / (dist || 1);
+            const ny = dy / (dist || 1);
 
-          if (hitWall) {
-            audio.playWallHit(progress, o.team === 'cr7');
-            spawnSparks(o.x, o.y, COLORS[o.team].hex, orbs.length > 100 ? 2 : 5, 110);
+            // Đưa bóng về đúng mép trong
+            ball.x = CX + nx * (RING_R - ball.r);
+            ball.y = CY + ny * (RING_R - ball.r);
 
-            if (o.spawnCooldown <= 0 && orbs.length + newOrbs.length < MAX_ORBS) {
-              const diff = o.team === 'cr7' ? (cr7Count - lm10Count) : (lm10Count - cr7Count);
-              const baseCooldown = 0.52 + progress * 0.6;
-              const balanceFactor = Math.max(0.45, Math.min(2.1, 1 + diff * 0.085));
-              o.spawnCooldown = baseCooldown * balanceFactor;
+            // Phản xạ vận tốc
+            const dot = ball.vx * nx + ball.vy * ny;
+            if (dot > 0) {
+              ball.vx -= 2 * dot * nx;
+              ball.vy -= 2 * dot * ny;
+            }
 
-              const angle = Math.atan2(o.vy, o.vx) + (Math.random() - 0.5) * 1.1;
-              const spd = 175 + Math.random() * 55;
-              newOrbs.push(createOrb(o.team, o.x, o.y, Math.cos(angle) * spd, Math.sin(angle) * spd));
+            // Lệch góc cực nhẹ để quỹ đạo tự nhiên, không lặp cứng
+            const progress = Math.min(1, (ball.r - R_START) / (R_BREAK - R_START));
+            const targetSpeed = 1.9 + progress * 1.4;
+            const curAngle = Math.atan2(ball.vy, ball.vx) + (Math.random() - 0.5) * 0.14;
+            ball.vx = Math.cos(curAngle) * targetSpeed;
+            ball.vy = Math.sin(curAngle) * targetSpeed;
 
-              if (o.team === 'cr7') cr7Count++;
-              else lm10Count++;
+            // Tăng kích thước bóng theo đúng nhịp 30 giây
+            touches++;
+            const timeProgress = Math.min(1, elapsedSimSec / TARGET_SECONDS);
+            const targetR = R_START + (R_BREAK - R_START) * Math.pow(timeProgress, 1.08);
+            ball.r = elapsedSimSec >= TARGET_SECONDS
+              ? R_BREAK
+              : Math.min(R_BREAK - 1, Math.max(ball.r + 0.35, targetR));
+            ringPulse = 1;
+
+            const newProgress = Math.min(1, (ball.r - R_START) / (R_BREAK - R_START));
+            ringIntegrity = Math.max(0, 1 - newProgress);
+
+            updateHUD();
+            playKalimbaNote(newProgress);
+            spawnBounceParticles(CX + nx * RING_R, CY + ny * RING_R, nx, ny, newProgress);
+
+            if (elapsedSimSec >= TARGET_SECONDS) {
+              triggerEscape();
             }
           }
-        } else {
-          if (o.x - o.r < 0) { o.x = o.r; o.vx = Math.abs(o.vx) * 0.88; }
-          if (o.x + o.r > width) { o.x = width - o.r; o.vx = -Math.abs(o.vx) * 0.88; }
-          if (o.y - o.r < 0) { o.y = o.r; o.vy = Math.abs(o.vy) * 0.88; }
-          if (o.y + o.r > height) { o.y = height - o.r; o.vy = -Math.abs(o.vy) * 0.88; }
+        } else if (state === 'escaped') {
+          ball.vy += GRAVITY * 0.35 * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+        }
+
+        // Cập nhật hạt ánh sáng
+        ringPulse *= Math.pow(0.9, dt);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha -= p.decay * dt;
+          if (p.alpha <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = ringShards.length - 1; i >= 0; i--) {
+          const s = ringShards[i];
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vx *= Math.pow(0.985, dt);
+          s.vy *= Math.pow(0.985, dt);
+          s.alpha -= s.decay * dt;
+          if (s.alpha <= 0) ringShards.splice(i, 1);
         }
       }
 
-      if (newOrbs.length > 0) {
-        for (let i = 0; i < newOrbs.length; i++) {
-          if (orbs.length < MAX_ORBS) orbs.push(newOrbs[i]);
-        }
-      }
+      function render(now) {
+        // Nền xanh đêm sâu
+        ctx.fillStyle = '#07090f';
+        ctx.fillRect(0, 0, W, H);
 
-      const len = orbs.length;
-      for (let i = 0; i < len; i++) {
-        const a = orbs[i];
-        for (let j = i + 1; j < len; j++) {
-          const b = orbs[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const distSq = dx * dx + dy * dy;
-          const minDist = a.r + b.r;
-
-          if (distSq < minDist * minDist && distSq > 0.001) {
-            const dist = Math.sqrt(distSq);
-            const nx = dx / dist;
-            const ny = dy / dist;
-            const overlap = (minDist - dist) * 0.5;
-
-            a.x -= nx * overlap;
-            a.y -= ny * overlap;
-            b.x += nx * overlap;
-            b.y += ny * overlap;
-
-            const rvx = b.vx - a.vx;
-            const rvy = b.vy - a.vy;
-            const velAlongNormal = rvx * nx + rvy * ny;
-            if (velAlongNormal < 0) {
-              const impulse = -velAlongNormal;
-              a.vx -= impulse * nx;
-              a.vy -= impulse * ny;
-              b.vx += impulse * nx;
-              b.vy += impulse * ny;
-            }
-
-            if (a.team !== b.team && a.convertCooldown <= 0 && b.convertCooldown <= 0) {
-              let speedA = a.vx * a.vx + a.vy * a.vy;
-              let speedB = b.vx * b.vx + b.vy * b.vy;
-
-              if (cr7Count < lm10Count) {
-                if (a.team === 'cr7') speedA *= 1.18;
-                if (b.team === 'cr7') speedB *= 1.18;
-              } else if (lm10Count < cr7Count) {
-                if (a.team === 'lm10') speedA *= 1.18;
-                if (b.team === 'lm10') speedB *= 1.18;
-              }
-
-              const winner = speedA >= speedB ? a : b;
-              const loser = winner === a ? b : a;
-
-              if (loser.team === 'cr7') { cr7Count--; lm10Count++; }
-              else { lm10Count--; cr7Count++; }
-
-              loser.team = winner.team;
-              a.convertCooldown = 0.22;
-              b.convertCooldown = 0.22;
-
-              spawnSparks((a.x + b.x) / 2, (a.y + b.y) / 2, COLORS[winner.team].hex, 5, 145);
-              audio.playConvert();
-            }
-          }
-        }
-      }
-
-      if (!shattered && orbs.length >= MAX_ORBS) triggerBoxShatter();
-      if (shattered && !winnerShown) {
-        shatterTimer += dt;
-        if (shatterTimer >= 2.2) showWinner();
-      }
-      if (!shattered && progress > 0.65) {
-        screenShake = Math.max(screenShake, (progress - 0.65) * 10);
-      }
-
-      updateHUD();
-    }
-
-    function drawBox() {
-      if (shattered) return;
-      const progress = Math.min(1, orbs.length / MAX_ORBS);
-
-      let strokeColor = '#94a3b8';
-      let glowColor = 'rgba(168, 85, 247, 0.7)';
-      if (progress >= 0.85) {
-        strokeColor = '#fef08a';
-        glowColor = 'rgba(254, 240, 138, 0.98)';
-      } else if (progress >= 0.6) {
-        strokeColor = '#fbbf24';
-        glowColor = 'rgba(251, 191, 36, 0.9)';
-      }
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-      ctx.fillRect(box.x, box.y, box.size, box.size);
-
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 3 + progress * 2.5;
-      ctx.shadowColor = glowColor;
-      ctx.shadowBlur = 14 + progress * 20;
-      ctx.strokeRect(box.x, box.y, box.size, box.size);
-      ctx.restore();
-    }
-
-    function drawOrbs() {
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '900 8px Inter, sans-serif';
-
-      for (let i = 0; i < orbs.length; i++) {
-        const o = orbs[i];
-        const col = COLORS[o.team];
-
-        for (let t = 0; t < o.trail.length; t++) {
-          const pt = o.trail[t];
-          const ratio = (t + 1) / o.trail.length;
+        // Bụi sáng nền rất nhẹ
+        for (const d of ambientDust) {
+          d.y += d.vy;
+          if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(192, 132, 252, ${d.a})`;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, o.r * ratio * 0.75, 0, Math.PI * 2);
-          ctx.fillStyle = `${col.trail} ${ratio * 0.25})`;
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-        ctx.fillStyle = col.hex;
-        if (orbs.length < 110) {
-          ctx.shadowColor = col.glow;
-          ctx.shadowBlur = 10;
-        } else {
-          ctx.shadowBlur = 0;
+        // Vòng tròn phát sáng (yếu dần & chuyển ánh tím nhẹ khi gần vỡ)
+        if (ringIntegrity > 0) {
+          const progress = 1 - ringIntegrity;
+          ctx.save();
+          ctx.lineWidth = 2.5 + ringPulse * 1.5;
+          ctx.strokeStyle = progress > 0.72
+            ? `rgba(192, 132, 252, ${0.45 + ringIntegrity * 0.45})`
+            : `rgba(56, 189, 248, ${0.45 + ringIntegrity * 0.45})`;
+          ctx.shadowColor = progress > 0.72 ? '#c084fc' : '#38bdf8';
+          ctx.shadowBlur = 12 + ringPulse * 10;
+
+          // Khi gần vỡ (> 65%), tạo khe rạn nhỏ xoay chậm trên viền
+          if (progress > 0.65) {
+            const gapAngle = (now * 0.0007) % (Math.PI * 2);
+            const crackSpan = (progress - 0.65) * 0.9;
+            ctx.beginPath();
+            ctx.arc(CX, CY, RING_R, gapAngle + crackSpan, gapAngle + Math.PI * 2 - crackSpan);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(CX, CY, RING_R, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-        ctx.fill();
 
-        // Crisp jersey number inside each orb ("7" or "10")
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(col.label, o.x, o.y + 0.5);
-      }
-      ctx.shadowBlur = 0;
-    }
+        // Vệt mờ chuyển động (Motion Trail) mảnh & mượt
+        for (let i = 0; i < trail.length; i++) {
+          const t = trail[i];
+          const ratio = (i + 1) / trail.length;
+          ctx.fillStyle = `rgba(56, 189, 248, ${ratio * 0.16})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r * (0.45 + ratio * 0.52), 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-    function drawEffects(dt) {
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
-        s.life -= s.decay * dt;
-        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        // Quả bóng xanh băng phát sáng
         ctx.save();
-        ctx.globalAlpha = Math.max(0, s.life);
-        ctx.fillStyle = s.color;
+        const grad = ctx.createRadialGradient(
+          ball.x - ball.r * 0.3,
+          ball.y - ball.r * 0.3,
+          ball.r * 0.1,
+          ball.x,
+          ball.y,
+          ball.r
+        );
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(0.55, '#38bdf8');
+        grad.addColorStop(1, '#0284c7');
+
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+
+        // Hạt ánh sáng va chạm
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mảnh vòng tròn tan nhẹ khi thoát ra
+        for (const s of ringShards) {
+          ctx.globalAlpha = Math.max(0, s.alpha);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       }
 
-      for (let i = shards.length - 1; i >= 0; i--) {
-        const sh = shards[i];
-        sh.x += sh.vx * dt;
-        sh.y += sh.vy * dt;
-        sh.angle += sh.vAngle * dt;
-        sh.life -= dt * 0.65;
-        if (sh.life <= 0) { shards.splice(i, 1); continue; }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, sh.life);
-        ctx.translate(sh.x, sh.y);
-        ctx.rotate(sh.angle);
-        ctx.strokeStyle = sh.color;
-        ctx.lineWidth = 4;
-        ctx.shadowColor = sh.color;
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.moveTo(-sh.len / 2, 0);
-        ctx.lineTo(sh.len / 2, 0);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
+      function loop(now) {
+        const rawDt = Math.min(2.5, (now - lastTime) / (1000 / 60));
+        lastTime = now;
 
-    function loop(timestamp) {
-      if (!lastTime) lastTime = timestamp;
-      const rawDt = Math.min((timestamp - lastTime) / 1000, 0.045);
-      lastTime = timestamp;
+        if (state !== 'idle') {
+          const dt = rawDt * speedMult;
+          const subSteps = speedMult > 1 ? 2 : 1;
+          for (let i = 0; i < subSteps; i++) {
+            stepPhysics(dt / subSteps);
+          }
+        }
 
-      let timeScale = simSpeed;
-      if (slowMoTimer > 0) {
-        slowMoTimer -= rawDt;
-        timeScale *= 0.28;
-      }
-      const dt = rawDt * timeScale;
-
-      ctx.clearRect(0, 0, width, height);
-
-      ctx.save();
-      if (screenShake > 0) {
-        const sx = (Math.random() - 0.5) * screenShake;
-        const sy = (Math.random() - 0.5) * screenShake;
-        ctx.translate(sx, sy);
-        screenShake = Math.max(0, screenShake - rawDt * 32);
+        render(now);
+        requestAnimationFrame(loop);
       }
 
-      drawBox();
-      if (running) {
-        elapsed += dt;
-        stepPhysics(dt);
-      }
-      drawOrbs();
-      drawEffects(dt);
-      ctx.restore();
+      // ==========================================
+      // 5. ĐIỀU KHIỂN UI
+      // ==========================================
+      btnStart.addEventListener('click', () => {
+        initAudio();
+        resetSim();
+        state = 'running';
+        btnStart.textContent = 'Restart';
+      });
 
+      btnSound.addEventListener('click', () => {
+        initAudio();
+        soundEnabled = !soundEnabled;
+        if (masterGain) {
+          masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
+        }
+        btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+        btnSound.classList.toggle('text-slate-300', soundEnabled);
+        btnSound.classList.toggle('text-slate-500', !soundEnabled);
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speedMult = parseFloat(btn.dataset.speed);
+          speedBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'speed-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/25 text-purple-200 transition cursor-pointer'
+              : 'speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer';
+          });
+        });
+      });
+
+      resetSim();
       requestAnimationFrame(loop);
-    }
-
-    startBtn.addEventListener('click', () => {
-      audio.unlock();
-      resetSimulation();
-      running = true;
-      startBtn.textContent = '↻ Rematch';
-    });
-
-    overlayReplayBtn.addEventListener('click', () => {
-      audio.unlock();
-      resetSimulation();
-      running = true;
-    });
-
-    soundBtn.addEventListener('click', () => {
-      audio.unlock();
-      const on = audio.toggle();
-      soundBtn.textContent = on ? '🔊 ON' : '🔇 OFF';
-    });
-
-    speedBtn.addEventListener('click', () => {
-      speedIdx = (speedIdx + 1) % speedOptions.length;
-      simSpeed = speedOptions[speedIdx];
-      speedBtn.textContent = `${simSpeed}x`;
-    });
-
-    window.addEventListener('resize', () => {
-      resize();
-      if (!running && orbs.length <= 2) resetSimulation();
-    });
-
-    window.onload = function () {
-      resize();
-      resetSimulation();
-      requestAnimationFrame(loop);
-    };
+    })();
   </script>
 </body>
 </html>
