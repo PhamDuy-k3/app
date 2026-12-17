@@ -1,35 +1,24 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Escaping the Circle — Dark Luxury Simulation</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>Domino Amplification — 05_Physics_Lab</title>
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100vh;
       background: #05070c;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      color: #e2e8f0;
+      color: #fef3c7;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      padding: 16px;
+      gap: 14px;
+      padding: 14px;
     }
-
-    /* Khung dọc 9:16 chuẩn Reels / TikTok */
     .stage-frame {
       position: relative;
       width: 100%;
@@ -38,550 +27,767 @@
       background: #07090f;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.14);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 36px rgba(251, 191, 36, 0.05);
     }
-
-    canvas {
-      display: block;
-      width: 100%;
+    canvas { display: block; width: 100%; height: 100%; }
+    .hud-top {
+      position: absolute;
+      inset: 26px 20px auto 20px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .hud-hook {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #fef3c7;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+      transition: opacity 0.6s ease;
+    }
+    .hud-stats {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(254, 243, 199, 0.72);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-stats strong { color: #fbbf24; font-weight: 600; }
+    .hud-bar-wrap {
+      width: 148px;
+      height: 2px;
+      background: rgba(254, 243, 199, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .hud-bar {
+      width: 0%;
       height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #fef3c7);
+    }
+    .hud-banner {
+      position: absolute;
+      inset: auto 20px 64px 20px;
+      pointer-events: none;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: #fbbf24;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+    }
+    .controls {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+    }
+    button {
+      border: 1px solid rgba(254, 243, 199, 0.2);
+      background: #0d121d;
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    button:hover { border-color: rgba(251, 191, 36, 0.55); }
+    button.primary {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: #0d121d;
+      border: 1px solid rgba(254, 243, 199, 0.18);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .speed-group button {
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      color: rgba(254, 243, 199, 0.55);
+    }
+    .speed-group button.active {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+    }
+    .debug-bar {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #0b0f18;
+      border: 1px solid rgba(254, 243, 199, 0.14);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(254, 243, 199, 0.78);
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .debug-bar.out-of-range {
+      border-color: #f43f5e;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
     }
   </style>
 </head>
 <body>
-
-  <!-- KHUNG 9:16 SẠCH SẼ ĐỂ QUAY MÀN HÌNH -->
   <div class="stage-frame">
     <canvas id="sim"></canvas>
-
-    <!-- HUD tối giản, sang trọng bên trong khung -->
-    <div class="pointer-events-none absolute inset-x-0 top-7 flex flex-col items-center gap-2 px-6">
-      <div class="text-[10px] font-semibold tracking-[0.28em] text-sky-300/60 uppercase">
-        Escaping the Circle
+    <div class="hud-top">
+      <div id="hud-hook" class="hud-hook">CAN A TINY DOMINO TOPPLE A TOWER?</div>
+      <div class="hud-stats">
+        DOMINO <strong id="hud-count">0/18</strong> &nbsp;•&nbsp; SCALE <strong id="hud-scale">1x</strong>
       </div>
-      <div class="flex items-baseline gap-4 text-xs tracking-[0.16em] text-slate-300/80 uppercase">
-        <span>Touches <strong id="hud-touches" class="font-semibold text-sky-300 tabular-nums">0</strong></span>
-        <span class="text-slate-600">•</span>
-        <span>Size <strong id="hud-size" class="font-semibold text-purple-300 tabular-nums">0%</strong></span>
-      </div>
-      <div class="mt-1 h-[2px] w-36 overflow-hidden rounded-full bg-slate-800/80">
-        <div id="hud-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 to-purple-400 transition-all duration-150"></div>
-      </div>
+      <div class="hud-bar-wrap"><div id="hud-bar" class="hud-bar"></div></div>
     </div>
-
-    <!-- Thông điệp Payoff tinh tế khi thoát ra -->
-    <div id="hud-escaped" class="pointer-events-none absolute inset-x-0 bottom-14 text-center opacity-0 transition-opacity duration-700">
-      <div class="text-[11px] font-medium tracking-[0.3em] text-sky-200/80 uppercase">Free at last</div>
-    </div>
+    <div id="hud-banner" class="hud-banner"></div>
   </div>
 
-  <!-- BẢNG ĐIỀU KHIỂN ĐẶT BÊN NGOÀI KHUNG 9:16 -->
-  <div class="flex flex-wrap items-center justify-center gap-2.5 max-w-[390px] w-full">
-    <button id="btn-start"
-      class="px-5 py-2 rounded-full text-xs font-semibold tracking-wider uppercase bg-sky-500/15 text-sky-300 border border-sky-400/35 hover:bg-sky-500/25 transition cursor-pointer">
-      Start
-    </button>
-
-    <button id="btn-sound"
-      class="px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-slate-900 text-slate-300 border border-slate-700/70 hover:border-slate-500 transition cursor-pointer">
-      Sound: ON
-    </button>
-
-    <div class="flex items-center rounded-full bg-slate-900 border border-slate-700/70 p-0.5">
-      <button data-speed="1" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/25 text-purple-200 transition cursor-pointer">1x</button>
-      <button data-speed="1.5" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">1.5x</button>
-      <button data-speed="2" class="speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">2x</button>
+  <div class="controls">
+    <div class="btn-row">
+      <button id="btn-start" class="primary">Start</button>
+      <button id="btn-sound">Sound: ON</button>
+      <div class="speed-group">
+        <button data-speed="1" class="active">1x</button>
+        <button data-speed="1.5">1.5x</button>
+        <button data-speed="2">2x</button>
+      </div>
+    </div>
+    <div id="debug-bar" class="debug-bar">
+      <span id="debug-time">ELAPSED: 0.0s / 54.0s</span>
+      <span id="debug-state">IDLE</span>
     </div>
   </div>
 
   <script>
     (() => {
       // ==========================================
-      // 1. WEB AUDIO ENGINE (KALIMBA / MARIMBA + REVERB)
+      // 1. CẤU HÌNH THỜI LƯỢNG & PRNG CÓ SEED
+      // ==========================================
+      const DURATION = { min: 30, target: 54, max: 60 }; // giây, ở tốc độ 1x
+      const OUTRO = 2.5;        // giây giữ khung đẹp + hợp âm ngân sau khi tháp đổ
+      const TOWER_FALL = 5.0;   // giây từ lúc tháp bị chạm đến lúc nằm xuống
+      let SEED = 20261205;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      // Tách riêng từng luồng ngẫu nhiên để render/âm thanh không làm lệch hạt giống của mô phỏng
+      let rng = mulberry32(SEED);                 // hạt tia lửa
+      let shakeRng = mulberry32(SEED ^ 0x9e3779b9); // rung camera
+      const audioRng = mulberry32(SEED ^ 0xa5a5a5a5); // reverb
+
+      // ==========================================
+      // 2. WEB AUDIO API (MARIMBA + PIANO TRẦM + REVERB)
       // ==========================================
       let audioCtx = null;
       let masterGain = null;
       let reverbNode = null;
       let soundEnabled = true;
-      let lastNoteTime = 0;
+      let lastNoteAt = 0;
 
-      // Thang âm C minor pentatonic trầm ấm, sang trọng
-      const SCALE = [
-        130.81, 155.56, 174.61, 196.00, 233.08, // C3, Eb3, F3, G3, Bb3
-        261.63, 311.13, 349.23, 392.00, 466.16, // C4, Eb4, F4, G4, Bb4
-        523.25                                   // C5
+      // Thang âm D minor pentatonic trầm dần từ cao xuống thấp theo kích thước domino
+      const SCALE_DESC = [
+        587.33, 523.25, 440.00, 392.00, 349.23, 293.66,
+        261.63, 220.00, 196.00, 174.61, 146.83, 130.81,
+        110.00, 98.00, 87.31, 73.42, 65.41, 55.00
       ];
-      let noteIdx = 0;
 
       function initAudio() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AC();
 
-          const compressor = audioCtx.createDynamicsCompressor();
-          compressor.threshold.value = -16;
-          compressor.ratio.value = 6;
-          compressor.connect(audioCtx.destination);
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.ratio.value = 6;
+          comp.connect(audioCtx.destination);
 
           masterGain = audioCtx.createGain();
           masterGain.gain.value = soundEnabled ? 0.65 : 0;
-          masterGain.connect(compressor);
+          masterGain.connect(comp);
 
-          // Reverb mượt 3.5 giây
-          const sampleRate = audioCtx.sampleRate;
-          const length = Math.floor(sampleRate * 3.5);
-          const impulse = audioCtx.createBuffer(2, length, sampleRate);
+          const sr = audioCtx.sampleRate;
+          const len = Math.floor(sr * 3.8);
+          const ir = audioCtx.createBuffer(2, len, sr);
           for (let ch = 0; ch < 2; ch++) {
-            const data = impulse.getChannelData(ch);
-            for (let i = 0; i < length; i++) {
-              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3.2);
+            const d = ir.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              d[i] = (audioRng() * 2 - 1) * Math.pow(1 - i / len, 3.0);
             }
           }
           reverbNode = audioCtx.createConvolver();
-          reverbNode.buffer = impulse;
+          reverbNode.buffer = ir;
 
-          const wetGain = audioCtx.createGain();
-          wetGain.gain.value = 0.42;
-          reverbNode.connect(wetGain);
-          wetGain.connect(masterGain);
+          const wet = audioCtx.createGain();
+          wet.gain.value = 0.42;
+          reverbNode.connect(wet);
+          wet.connect(masterGain);
         }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
       }
 
-      function playKalimbaNote(progress) {
+      function playDominoNote(index, total) {
         if (!audioCtx || !soundEnabled) return;
         const now = audioCtx.currentTime;
-        // Rate-limit êm dịu để cao trào không bị rè/chói
-        if (now - lastNoteTime < 0.055) return;
-        lastNoteTime = now;
+        if (now - lastNoteAt < 0.05) return; // rate-limit chống rè
+        lastNoteAt = now;
 
-        // Đi lên dần theo thang âm khi bóng lớn dần
-        const targetIdx = Math.min(
-          SCALE.length - 1,
-          Math.floor(progress * (SCALE.length - 1)) + (Math.random() < 0.35 ? 1 : 0)
-        );
-        noteIdx = Math.max(0, Math.min(SCALE.length - 1, targetIdx));
-        const freq = SCALE[noteIdx];
+        const freq = SCALE_DESC[Math.min(SCALE_DESC.length - 1, index)];
+        const ratio = index / (total - 1);
 
         const osc = audioCtx.createOscillator();
-        const overtone = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
         const env = audioCtx.createGain();
         const overEnv = audioCtx.createGain();
 
-        osc.type = 'sine';
+        osc.type = ratio < 0.5 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now);
 
-        // Họa âm gỗ nhẹ của kalimba / marimba
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, now);
+        over.type = 'sine';
+        over.frequency.setValueAtTime(freq * 2, now);
 
-        const vol = Math.max(0.08, 0.22 - progress * 0.06);
+        const vol = 0.14 + ratio * 0.12;
         env.gain.setValueAtTime(0.0001, now);
         env.gain.linearRampToValueAtTime(vol, now + 0.008);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.9 + ratio * 0.8);
 
         overEnv.gain.setValueAtTime(0.0001, now);
-        overEnv.gain.linearRampToValueAtTime(vol * 0.22, now + 0.005);
+        overEnv.gain.linearRampToValueAtTime(vol * 0.18, now + 0.004);
         overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
 
         osc.connect(env);
-        overtone.connect(overEnv);
+        over.connect(overEnv);
         overEnv.connect(env);
-
         env.connect(masterGain);
         env.connect(reverbNode);
 
         osc.start(now);
-        overtone.start(now);
-        osc.stop(now + 1.0);
-        overtone.stop(now + 0.2);
+        over.start(now);
+        osc.stop(now + 1.8);
+        over.stop(now + 0.2);
       }
 
       function playPayoffChord() {
         if (!audioCtx || !soundEnabled) return;
         const now = audioCtx.currentTime;
-        // Hợp âm Cm9 trầm ấm ngân dài
-        const chord = [130.81, 196.00, 233.08, 293.66, 311.13, 392.00];
-        chord.forEach((freq, i) => {
+        const chord = [73.42, 110.00, 146.83, 220.00, 261.63, 329.63]; // Dm9 trầm ấm
+        chord.forEach((f, i) => {
           const osc = audioCtx.createOscillator();
           const env = audioCtx.createGain();
           osc.type = i < 2 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.setValueAtTime(f, now);
 
-          const peak = i < 2 ? 0.14 : 0.065;
+          const peak = i < 2 ? 0.16 : 0.06;
           env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peak, now + 0.08 + i * 0.025);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+          env.gain.linearRampToValueAtTime(peak, now + 0.08 + i * 0.03);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
 
           osc.connect(env);
           env.connect(masterGain);
           env.connect(reverbNode);
-
           osc.start(now);
-          osc.stop(now + 4.3);
+          osc.stop(now + 4.5);
         });
       }
 
       // ==========================================
-      // 2. CANVAS SETUP (390x693 CHÍNH XÁC 9:16)
+      // 3. CANVAS & HỆ TỌA ĐỘ 9:16 RETINA
       // ==========================================
       const canvas = document.getElementById('sim');
       const ctx = canvas.getContext('2d');
-      const W = 390;
-      const H = 693;
+      const W = 390, H = 693;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.scale(dpr, dpr);
 
-      const hudTouches = document.getElementById('hud-touches');
-      const hudSize = document.getElementById('hud-size');
+      const hudHook = document.getElementById('hud-hook');
+      const hudCount = document.getElementById('hud-count');
+      const hudScale = document.getElementById('hud-scale');
       const hudBar = document.getElementById('hud-bar');
-      const hudEscaped = document.getElementById('hud-escaped');
+      const hudBanner = document.getElementById('hud-banner');
       const btnStart = document.getElementById('btn-start');
       const btnSound = document.getElementById('btn-sound');
-      const speedBtns = document.querySelectorAll('.speed-btn');
+      const speedBtns = document.querySelectorAll('.speed-group button'); // (đã sửa selector cũ '.speed-btn' không tồn tại)
+      const debugBar = document.getElementById('debug-bar');
+      const debugTime = document.getElementById('debug-time');
+      const debugState = document.getElementById('debug-state');
 
       // ==========================================
-      // 3. TRẠNG THÁI MÔ PHỎNG
+      // 4. VẬT LÝ DOMINO KHUẾCH ĐẠI
       // ==========================================
-      const CX = W / 2;
-      const CY = H * 0.54;
-      const RING_R = 152;
-      const R_START = 10;
-      const R_BREAK = 128; // Kích thước phá vỡ vòng tròn đúng mốc 30s
-      const TARGET_SECONDS = 30;
-      const GRAVITY = 0.025;
+      const COUNT = 18;
+      const GROWTH = 1.28;
+      const FIXED_DT = 1 / 60;
+      const SUB = 4;                 // sub-step mỗi frame
+      const BASE_W = 0.19;           // bề dày = 0.19 * chiều cao
+      const BASE_GAP = 0.44;         // khoảng cách = 0.44 * chiều cao
+      const HIT_FACTOR = 0.92;
+      const HIT_ANGLE = Math.asin(BASE_GAP * HIT_FACTOR); // góc nghiêng khi chạm quân kế (~0.417 rad)
+      const MAX_ANGLE_CHAIN = 1.18;
+      const MAX_ANGLE_TOWER = Math.PI * 0.485;
+      const START_OMEGA = 0.10;      // cú chạm nhẹ đầu tiên
+      const TRANSFER = 0.65 * 0.70;  // hệ số truyền vận tốc góc khi va chạm
+      const OMEGA_FLOOR = 0.05;
+      const DAMPING = 0.996;
 
-      let state = 'idle'; // 'idle' | 'running' | 'escaped'
+      let state = 'idle'; // 'idle' | 'running' | 'payoff' | 'ended'
       let speedMult = 1;
-      let touches = 0;
-      let elapsedSimSec = 0;
-      let ringPulse = 0;
-      let ringIntegrity = 1;
+      let simTime = 0;
+      let outroTimer = 0;
+      let accumulator = 0;
+      let lastFrameTime = performance.now();
 
-      let ball = {};
-      let trail = [];
+      let dominoes = [];
       let particles = [];
-      let ringShards = [];
-      let ambientDust = Array.from({ length: 24 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: 0.6 + Math.random() * 1.1,
-        vy: -0.15 - Math.random() * 0.2,
-        a: 0.08 + Math.random() * 0.15
-      }));
+      let cam = { x: 0, y: 0, zoom: 1, shake: 0 };
+      let midpointShown = false;
+      let nearMissShown = false;
+      let finaleActive = false;
+      let bannerUntil = 0;
 
-      function resetSim() {
-        const angle = -Math.PI * 0.32;
-        const speed = 1.9;
-        ball = {
-          x: CX - 26,
-          y: CY - 34,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: R_START
-        };
-        trail = [];
-        particles = [];
-        ringShards = [];
-        touches = 0;
-        elapsedSimSec = 0;
-        ringPulse = 0;
-        ringIntegrity = 1;
-        hudEscaped.style.opacity = '0';
-        updateHUD();
-      }
-
-      function updateHUD() {
-        const pct = Math.min(100, Math.round(((ball.r - R_START) / (R_BREAK - R_START)) * 100));
-        hudTouches.textContent = touches;
-        hudSize.textContent = `${pct}%`;
-        hudBar.style.width = `${pct}%`;
-      }
-
-      function spawnBounceParticles(x, y, nx, ny, progress) {
-        const count = 6 + Math.floor(progress * 6);
-        for (let i = 0; i < count; i++) {
-          const spread = (Math.random() - 0.5) * 1.6;
-          const baseAngle = Math.atan2(-ny, -nx) + spread;
-          const spd = 0.8 + Math.random() * 2.2;
-          particles.push({
+      function buildDominoes() {
+        dominoes = [];
+        let x = 0;
+        let h = 18; // quân đầu tiên 5mm (tỉ lệ logic)
+        for (let i = 0; i < COUNT; i++) {
+          const w = h * BASE_W;
+          const gap = h * BASE_GAP;
+          const mass = Math.pow(h / 18, 2.2);
+          dominoes.push({
+            id: i,
             x,
-            y,
-            vx: Math.cos(baseAngle) * spd,
-            vy: Math.sin(baseAngle) * spd,
-            r: 1.2 + Math.random() * 1.8,
-            alpha: 0.75,
-            decay: 0.02 + Math.random() * 0.015,
-            color: Math.random() < 0.7 ? '#38bdf8' : '#c084fc'
+            h,
+            w,
+            mass,
+            inertia: (mass * (h * h + w * w)) / 3,
+            angle: 0,
+            omega: 0,
+            falling: false,
+            hitNext: false,
+            trail: []
           });
+          x += w + gap;
+          h *= GROWTH;
         }
       }
 
-      function triggerEscape() {
-        state = 'escaped';
-        ringIntegrity = 0;
-        hudEscaped.style.opacity = '1';
-        playPayoffChord();
-
-        // Tạo các mảnh ánh sáng vòng tròn tan nhẹ (không chói gắt)
-        const shardCount = 90;
-        for (let i = 0; i < shardCount; i++) {
-          const a = (i / shardCount) * Math.PI * 2;
-          const sx = CX + Math.cos(a) * RING_R;
-          const sy = CY + Math.sin(a) * RING_R;
-          const outSpeed = 0.7 + Math.random() * 2.4;
-          ringShards.push({
-            x: sx,
-            y: sy,
-            vx: Math.cos(a) * outSpeed + (Math.random() - 0.5) * 0.5,
-            vy: Math.sin(a) * outSpeed + (Math.random() - 0.5) * 0.5,
-            r: 1.4 + Math.random() * 2.2,
-            alpha: 0.85,
-            decay: 0.008 + Math.random() * 0.008,
-            color: i % 3 === 0 ? '#c084fc' : '#38bdf8'
-          });
-        }
-
-        // Đẩy quả bóng lướt mượt ra ngoài theo hướng đang chuyển động
-        const outAngle = Math.atan2(ball.y - CY, ball.x - CX);
-        ball.vx = Math.cos(outAngle) * 3.6;
-        ball.vy = Math.sin(outAngle) * 3.6;
+      // Mô-men trọng lực thật: alpha = m * g * (h/2) * sin(angle) / I
+      function angAccel(d, g, angle) {
+        return (d.mass * g * (d.h * 0.5) * Math.sin(Math.max(0.018, angle))) / d.inertia;
       }
 
-      // ==========================================
-      // 4. VÒNG LẶP VẬT LÝ & RENDER
-      // ==========================================
-      let lastTime = performance.now();
+      // Slow-mo MƯỢT khi quân 17 sắp chạm tháp (thay cho đoạn "khóa góc" cũ gây đứng hình)
+      function slowMoScale(angle) {
+        const u = Math.max(0, Math.min(1, angle / HIT_ANGLE));
+        const s = Math.max(0, Math.min(1, (u - 0.35) / 0.65));
+        const smooth = s * s * (3 - 2 * s);
+        return 1 - 0.55 * smooth; // 1.0 -> 0.45
+      }
 
-      function stepPhysics(dt) {
-        // Lưu vệt chuyển động (motion trail)
-        trail.push({ x: ball.x, y: ball.y, r: ball.r });
-        if (trail.length > 18) trail.shift();
+      // ------------------------------------------
+      // PACING CONTROLLER: lịch đổ + hiệu chuẩn trọng lực từng quân
+      // ------------------------------------------
+      // Quân to đổ chậm hơn theo cấp số nhân (thời gian ~ sqrt(h/g)). Nếu để g cố định thì
+      // quân đầu quá nhanh còn quân cuối quá lâu. Ta đặt "lịch" thời gian đổ của từng quân
+      // rồi hiệu chuẩn g riêng cho mỗi quân (thông số nền) để đạt đúng lịch đó.
+      // Vật lý vẫn chạy thật; không dịch chuyển trực tiếp quân nào.
+      function buildSchedule() {
+        const chainTotal = DURATION.target - OUTRO - TOWER_FALL; // từ lúc quân 1 đổ đến lúc tháp bị chạm
+        const n = COUNT - 1;                                     // 17 quân dẫn tới tháp
+        const weights = [];
+        let sum = 0;
+        for (let i = 0; i < n; i++) {
+          const wgt = 1 + 0.9 * (i / (n - 1)); // nhịp chậm dần nhẹ: 1.0x -> 1.9x (quân to nặng hơn)
+          weights.push(wgt);
+          sum += wgt;
+        }
+        return weights.map((wgt) => (wgt / sum) * chainTotal);
+      }
 
-        if (state === 'running') {
-          elapsedSimSec += dt / 60;
-          ball.vy += GRAVITY * dt;
-          ball.x += ball.vx * dt;
-          ball.y += ball.vy * dt;
-
-          const dx = ball.x - CX;
-          const dy = ball.y - CY;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist + ball.r >= RING_R) {
-            const nx = dx / (dist || 1);
-            const ny = dy / (dist || 1);
-
-            // Đưa bóng về đúng mép trong
-            ball.x = CX + nx * (RING_R - ball.r);
-            ball.y = CY + ny * (RING_R - ball.r);
-
-            // Phản xạ vận tốc
-            const dot = ball.vx * nx + ball.vy * ny;
-            if (dot > 0) {
-              ball.vx -= 2 * dot * nx;
-              ball.vy -= 2 * dot * ny;
-            }
-
-            // Lệch góc cực nhẹ để quỹ đạo tự nhiên, không lặp cứng
-            const progress = Math.min(1, (ball.r - R_START) / (R_BREAK - R_START));
-            const targetSpeed = 1.9 + progress * 1.4;
-            const curAngle = Math.atan2(ball.vy, ball.vx) + (Math.random() - 0.5) * 0.14;
-            ball.vx = Math.cos(curAngle) * targetSpeed;
-            ball.vy = Math.sin(curAngle) * targetSpeed;
-
-            // Tăng kích thước bóng theo đúng nhịp 30 giây
-            touches++;
-            const timeProgress = Math.min(1, elapsedSimSec / TARGET_SECONDS);
-            const targetR = R_START + (R_BREAK - R_START) * Math.pow(timeProgress, 1.08);
-            ball.r = elapsedSimSec >= TARGET_SECONDS
-              ? R_BREAK
-              : Math.min(R_BREAK - 1, Math.max(ball.r + 0.35, targetR));
-            ringPulse = 1;
-
-            const newProgress = Math.min(1, (ball.r - R_START) / (R_BREAK - R_START));
-            ringIntegrity = Math.max(0, 1 - newProgress);
-
-            updateHUD();
-            playKalimbaNote(newProgress);
-            spawnBounceParticles(CX + nx * RING_R, CY + ny * RING_R, nx, ny, newProgress);
-
-            if (elapsedSimSec >= TARGET_SECONDS) {
-              triggerEscape();
+      // Tích phân một quân domino (cùng công thức với stepPhysics) để đo thời gian đổ
+      function integrateFall(i, g, omega0, endAngle, useSlowMo) {
+        const d = dominoes[i];
+        let angle = 0;
+        let omega = omega0;
+        for (let f = 0; f < 60 * 40; f++) {
+          const ts = useSlowMo ? slowMoScale(angle) : 1;
+          const sDt = (FIXED_DT * ts) / SUB;
+          for (let s = 0; s < SUB; s++) {
+            omega += angAccel(d, g, angle) * sDt;
+            omega *= DAMPING;
+            angle += omega * sDt;
+            if (angle >= endAngle) {
+              return { t: f * FIXED_DT + (FIXED_DT * (s + 1)) / SUB, omega };
             }
           }
-        } else if (state === 'escaped') {
-          ball.vy += GRAVITY * 0.35 * dt;
-          ball.x += ball.vx * dt;
-          ball.y += ball.vy * dt;
         }
+        return { t: Infinity, omega };
+      }
 
-        // Cập nhật hạt ánh sáng
-        ringPulse *= Math.pow(0.9, dt);
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.alpha -= p.decay * dt;
-          if (p.alpha <= 0) particles.splice(i, 1);
+      function calibratePacing() {
+        const schedule = buildSchedule();
+        const g = new Array(COUNT);
+        const starts = [0];
+        let omega0 = START_OMEGA;
+        for (let i = 0; i < COUNT; i++) {
+          const isTower = i === COUNT - 1;
+          const endAngle = isTower ? MAX_ANGLE_TOWER : HIT_ANGLE;
+          const target = isTower ? TOWER_FALL : schedule[i];
+          let lo = 0, hi = 8; // log10(g)
+          for (let k = 0; k < 50; k++) {
+            const mid = (lo + hi) / 2;
+            const r = integrateFall(i, Math.pow(10, mid), omega0, endAngle, i === COUNT - 2);
+            if (r.t > target) lo = mid; else hi = mid;
+          }
+          g[i] = Math.pow(10, (lo + hi) / 2);
+          const res = integrateFall(i, g[i], omega0, endAngle, i === COUNT - 2);
+          omega0 = Math.max(OMEGA_FLOOR, res.omega * TRANSFER);
+          if (!isTower) starts.push(starts[i] + res.t);
         }
+        return { g, starts };
+      }
 
-        for (let i = ringShards.length - 1; i >= 0; i--) {
-          const s = ringShards[i];
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-          s.vx *= Math.pow(0.985, dt);
-          s.vy *= Math.pow(0.985, dt);
-          s.alpha -= s.decay * dt;
-          if (s.alpha <= 0) ringShards.splice(i, 1);
+      buildDominoes();
+      const PACING = calibratePacing();
+      const GMUL = PACING.g;
+      console.log('[PACING] domino start times (s):', PACING.starts.map((v) => v.toFixed(1)).join(' | '));
+
+      function easeInOut(t) {
+        t = Math.max(0, Math.min(1, t));
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function resetSim() {
+        rng = mulberry32(SEED);
+        shakeRng = mulberry32(SEED ^ 0x9e3779b9);
+        buildDominoes();
+        particles = [];
+        simTime = 0;
+        outroTimer = 0;
+        accumulator = 0;
+        midpointShown = false;
+        nearMissShown = false;
+        finaleActive = false;
+        bannerUntil = 0;
+
+        cam.x = dominoes[0].x + 28;
+        cam.y = -dominoes[0].h * 0.6;
+        cam.zoom = 2.6;
+        cam.shake = 0;
+
+        hudHook.style.opacity = '1';
+        hudBanner.style.opacity = '0';
+        hudCount.textContent = `0/${COUNT}`;
+        hudScale.textContent = '1x';
+        hudBar.style.width = '0%';
+        debugBar.classList.remove('out-of-range');
+        debugTime.textContent = `ELAPSED: 0.0s / ${DURATION.target.toFixed(1)}s`;
+        debugState.textContent = 'IDLE';
+      }
+
+      // hold = số giây banner được giữ trước khi tự ẩn (Infinity = giữ mãi)
+      function showBanner(text, hold = 2.4) {
+        hudBanner.textContent = text;
+        hudBanner.style.opacity = '1';
+        bannerUntil = simTime + hold;
+      }
+
+      function spawnSpark(wx, wy, count, scale) {
+        for (let i = 0; i < count; i++) {
+          if (particles.length > 260) particles.shift();
+          const a = -Math.PI * rng();
+          const spd = (0.4 + rng() * 1.8) * Math.sqrt(scale);
+          particles.push({
+            x: wx,
+            y: wy,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            r: (1 + rng() * 1.6) * Math.min(2.5, Math.sqrt(scale)),
+            alpha: 0.85,
+            decay: 0.015 + rng() * 0.015
+          });
         }
       }
 
-      function render(now) {
-        // Nền xanh đêm sâu
+      function stepPhysics(dt) {
+        // --- Time-scale: slow-mo mượt ở quân áp chót; Finale Mode là lưới an toàn chống kéo quá max ---
+        const pen = dominoes[COUNT - 2];
+        let timeScale = 1.0;
+        if (state === 'running' && simTime >= DURATION.max - 8) {
+          if (!finaleActive) {
+            finaleActive = true;
+            showBanner('FINALE SURGE');
+          }
+          timeScale = 1.65;
+        } else if (pen.falling && !pen.hitNext) {
+          timeScale = slowMoScale(pen.angle);
+          if (!nearMissShown && timeScale < 0.9) {
+            nearMissShown = true;
+            showBanner('SLOW-MO • BALANCING ON THE EDGE', 3.2);
+          }
+        }
+
+        const sDt = (dt * timeScale) / SUB;
+        const gBoost = finaleActive ? 1.5 : 1;
+
+        for (let s = 0; s < SUB; s++) {
+          for (let i = 0; i < COUNT; i++) {
+            const d = dominoes[i];
+            if (!d.falling) continue;
+
+            d.omega += angAccel(d, GMUL[i] * gBoost, d.angle) * sDt;
+            d.omega *= DAMPING;
+            d.angle += d.omega * sDt;
+
+            // Va chạm sang quân kế tiếp (hình học thật)
+            if (!d.hitNext && i < COUNT - 1 && d.angle >= HIT_ANGLE) {
+              const next = dominoes[i + 1];
+              d.hitNext = true;
+              next.falling = true;
+              // Truyền động lượng góc sang quân kế tiếp
+              next.omega = Math.max(OMEGA_FLOOR, d.omega * TRANSFER);
+              d.omega *= 0.55;
+
+              const hitX = next.x;
+              const hitY = -Math.max(4, d.h * Math.cos(d.angle) * 0.72);
+              spawnSpark(hitX, hitY, 8 + Math.floor(i * 0.7), d.h / 18);
+              playDominoNote(i + 1, COUNT);
+              cam.shake = Math.min(8, (i / COUNT) * 6);
+
+              if (i + 1 === COUNT - 1) {
+                showBanner('TIMBER • FINAL TOWER');
+              }
+            }
+
+            // Góc dừng khi chạm mặt đất hoặc tựa lên quân kế tiếp
+            const maxAngle = i < COUNT - 1 ? MAX_ANGLE_CHAIN : MAX_ANGLE_TOWER;
+            if (d.angle >= maxAngle) {
+              d.angle = maxAngle;
+              d.omega = 0;
+              // Anti-early-finish: chỉ vào payoff khi đã đủ DURATION.min
+              if (i === COUNT - 1 && state === 'running' && simTime >= DURATION.min) {
+                state = 'payoff';
+                playPayoffChord();
+                spawnSpark(d.x + d.h * 0.7, -10, 65, 6);
+                cam.shake = 10;
+                showBanner('100% TOPPLED', Infinity);
+              }
+            }
+          }
+        }
+
+        // Motion trail mảnh cho quân đang đổ mạnh
+        for (const d of dominoes) {
+          if (d.falling && d.omega > 0.15) {
+            const tipX = d.x + d.w + Math.sin(d.angle) * d.h;
+            const tipY = -Math.cos(d.angle) * d.h;
+            d.trail.push({ x: tipX, y: tipY });
+            if (d.trail.length > 16) d.trail.shift();
+          } else if (d.trail.length > 0) {
+            d.trail.shift();
+          }
+        }
+
+        // Hạt ánh sáng
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.04;
+          pt.alpha -= pt.decay;
+          if (pt.alpha <= 0) particles.splice(i, 1);
+        }
+
+        // Camera bám theo mũi dẫn đầu & thu rộng mượt mà
+        let lead = dominoes[0];
+        let fallenCount = 0;
+        for (const d of dominoes) {
+          if (d.falling) {
+            lead = d;
+            fallenCount++;
+          }
+        }
+
+        const targetZoom = Math.max(0.24, Math.min(2.6, 175 / (lead.h * 1.35)));
+        const targetX = lead.x + lead.h * 0.45;
+        const targetY = -lead.h * 0.48;
+        cam.zoom += (targetZoom - cam.zoom) * 0.045;
+        cam.x += (targetX - cam.x) * 0.06;
+        cam.y += (targetY - cam.y) * 0.06;
+        cam.shake *= 0.88;
+
+        // Midpoint re-hook theo thời gian (~50% thời lượng)
+        if (!midpointShown && simTime >= DURATION.target * 0.5) {
+          midpointShown = true;
+          showBanner('HALFWAY • FORCE ×' + Math.round(lead.mass));
+        }
+        // Tự ẩn banner khi hết thời gian giữ
+        if (bannerUntil && simTime > bannerUntil) {
+          hudBanner.style.opacity = '0';
+          bannerUntil = 0;
+        }
+
+        // HUD
+        hudCount.textContent = `${fallenCount}/${COUNT}`;
+        hudScale.textContent = `${Math.round(lead.mass)}x`;
+        hudBar.style.width = `${Math.round((fallenCount / COUNT) * 100)}%`;
+
+        if (simTime > 3.2) hudHook.style.opacity = '0.25';
+      }
+
+      function render() {
         ctx.fillStyle = '#07090f';
         ctx.fillRect(0, 0, W, H);
 
-        // Bụi sáng nền rất nhẹ
-        for (const d of ambientDust) {
-          d.y += d.vy;
-          if (d.y < -4) { d.y = H + 4; d.x = Math.random() * W; }
-          ctx.fillStyle = `rgba(192, 132, 252, ${d.a})`;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.save();
+        const sx = (shakeRng() - 0.5) * cam.shake;
+        const sy = (shakeRng() - 0.5) * cam.shake;
+        ctx.translate(W * 0.44 + sx, H * 0.66 + sy);
+        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(-cam.x, -cam.y);
 
-        // Vòng tròn phát sáng (yếu dần & chuyển ánh tím nhẹ khi gần vỡ)
-        if (ringIntegrity > 0) {
-          const progress = 1 - ringIntegrity;
-          ctx.save();
-          ctx.lineWidth = 2.5 + ringPulse * 1.5;
-          ctx.strokeStyle = progress > 0.72
-            ? `rgba(192, 132, 252, ${0.45 + ringIntegrity * 0.45})`
-            : `rgba(56, 189, 248, ${0.45 + ringIntegrity * 0.45})`;
-          ctx.shadowColor = progress > 0.72 ? '#c084fc' : '#38bdf8';
-          ctx.shadowBlur = 12 + ringPulse * 10;
+        // Mặt sàn tối giản
+        const lastD = dominoes[COUNT - 1];
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.16)';
+        ctx.lineWidth = 2 / cam.zoom;
+        ctx.beginPath();
+        ctx.moveTo(-200, 0);
+        ctx.lineTo(lastD.x + lastD.h * 1.6, 0);
+        ctx.stroke();
 
-          // Khi gần vỡ (> 65%), tạo khe rạn nhỏ xoay chậm trên viền
-          if (progress > 0.65) {
-            const gapAngle = (now * 0.0007) % (Math.PI * 2);
-            const crackSpan = (progress - 0.65) * 0.9;
+        // Motion Trail mảnh màu vàng đồng
+        for (const d of dominoes) {
+          if (d.trail.length < 2) continue;
+          for (let i = 1; i < d.trail.length; i++) {
+            const a = i / d.trail.length;
+            ctx.strokeStyle = `rgba(251, 191, 36, ${a * 0.32})`;
+            ctx.lineWidth = Math.max(1.2 / cam.zoom, d.w * 0.25);
             ctx.beginPath();
-            ctx.arc(CX, CY, RING_R, gapAngle + crackSpan, gapAngle + Math.PI * 2 - crackSpan);
-            ctx.stroke();
-          } else {
-            ctx.beginPath();
-            ctx.arc(CX, CY, RING_R, 0, Math.PI * 2);
+            ctx.moveTo(d.trail[i - 1].x, d.trail[i - 1].y);
+            ctx.lineTo(d.trail[i].x, d.trail[i].y);
             ctx.stroke();
           }
+        }
+
+        // Các quân Domino
+        for (let i = 0; i < COUNT; i++) {
+          const d = dominoes[i];
+          ctx.save();
+          ctx.translate(d.x + d.w, 0);
+          ctx.rotate(d.angle);
+
+          const isTower = i === COUNT - 1;
+          ctx.shadowColor = '#fbbf24';
+          ctx.shadowBlur = d.falling || isTower ? 14 : 4;
+          ctx.fillStyle = isTower ? '#fbbf24' : (d.falling ? '#fef3c7' : 'rgba(254, 243, 199, 0.85)');
+          ctx.fillRect(-d.w, -d.h, d.w, d.h);
+
+          // Đường viền vàng đồng tinh tế
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = Math.max(0.8 / cam.zoom, d.w * 0.08);
+          ctx.strokeRect(-d.w, -d.h, d.w, d.h);
           ctx.restore();
         }
 
-        // Vệt mờ chuyển động (Motion Trail) mảnh & mượt
-        for (let i = 0; i < trail.length; i++) {
-          const t = trail[i];
-          const ratio = (i + 1) / trail.length;
-          ctx.fillStyle = `rgba(56, 189, 248, ${ratio * 0.16})`;
+        // Hạt ánh sáng
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = '#fbbf24';
           ctx.beginPath();
-          ctx.arc(t.x, t.y, t.r * (0.45 + ratio * 0.52), 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Quả bóng xanh băng phát sáng
-        ctx.save();
-        const grad = ctx.createRadialGradient(
-          ball.x - ball.r * 0.3,
-          ball.y - ball.r * 0.3,
-          ball.r * 0.1,
-          ball.x,
-          ball.y,
-          ball.r
-        );
-        grad.addColorStop(0, '#e0f2fe');
-        grad.addColorStop(0.55, '#38bdf8');
-        grad.addColorStop(1, '#0284c7');
-
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 18;
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Hạt ánh sáng va chạm
-        for (const p of particles) {
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Mảnh vòng tròn tan nhẹ khi thoát ra
-        for (const s of ringShards) {
-          ctx.globalAlpha = Math.max(0, s.alpha);
-          ctx.fillStyle = s.color;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
+        ctx.restore();
       }
 
       function loop(now) {
-        const rawDt = Math.min(2.5, (now - lastTime) / (1000 / 60));
-        lastTime = now;
+        const frameDt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
 
-        if (state !== 'idle') {
-          const dt = rawDt * speedMult;
-          const subSteps = speedMult > 1 ? 2 : 1;
-          for (let i = 0; i < subSteps; i++) {
-            stepPhysics(dt / subSteps);
+        if (state === 'running' || state === 'payoff') {
+          accumulator += frameDt * speedMult;
+          while (accumulator >= FIXED_DT) {
+            stepPhysics(FIXED_DT);
+            if (state === 'running') {
+              simTime += FIXED_DT;
+            } else if (state === 'payoff') {
+              simTime += FIXED_DT;
+              outroTimer += FIXED_DT;
+              if (outroTimer >= OUTRO) {
+                state = 'ended';
+                const ok = simTime >= DURATION.min && simTime <= DURATION.max;
+                console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
+                debugState.textContent = ok ? 'OK' : 'OUT OF RANGE';
+                if (!ok) debugBar.classList.add('out-of-range');
+              }
+            }
+            accumulator -= FIXED_DT;
+            if (state === 'ended') break;
           }
+          debugTime.textContent = `ELAPSED: ${simTime.toFixed(1)}s / ${DURATION.target.toFixed(1)}s`;
         }
 
-        render(now);
+        render();
         requestAnimationFrame(loop);
       }
 
       // ==========================================
-      // 5. ĐIỀU KHIỂN UI
+      // 5. ĐIỀU KHIỂN NGOÀI KHUNG 9:16
       // ==========================================
       btnStart.addEventListener('click', () => {
         initAudio();
         resetSim();
         state = 'running';
+        dominoes[0].falling = true;
+        dominoes[0].omega = START_OMEGA;
+        playDominoNote(0, COUNT);
         btnStart.textContent = 'Restart';
+        debugState.textContent = 'RUNNING';
       });
 
       btnSound.addEventListener('click', () => {
         initAudio();
         soundEnabled = !soundEnabled;
-        if (masterGain) {
-          masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
-        }
+        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
         btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
-        btnSound.classList.toggle('text-slate-300', soundEnabled);
-        btnSound.classList.toggle('text-slate-500', !soundEnabled);
       });
 
-      speedBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          speedMult = parseFloat(btn.dataset.speed);
-          speedBtns.forEach((b) => {
-            const active = b === btn;
-            b.className = active
-              ? 'speed-btn px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/25 text-purple-200 transition cursor-pointer'
-              : 'speed-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer';
-          });
+      speedBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          speedMult = parseFloat(b.dataset.speed);
+          speedBtns.forEach((x) => x.classList.toggle('active', x === b));
         });
       });
 
