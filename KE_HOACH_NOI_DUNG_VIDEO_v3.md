@@ -167,12 +167,12 @@ Nhãn dùng trong bảng: 🔬 **Vật lý** · 👁 **Satisfying** · ✨ **Mag
 
 - **Ngày 1**
   - Ca Sáng: Phá 50 vòng tròn đồng tâm — bóng tăng tốc theo từng lớp, marimba tăng nhịp, `RINGS 0/50`. [Vật lý, Satisfying] | 55s | Hook: `50 RINGS. ONE BALL.` (done)
-  - Ca Tối: Pendulum Wave 16 quả vàng đồng — thiết kế tái đồng pha đúng giây 60, piano trầm. [Vật lý, Magic] | 60s | Hook: `WATCH THEM ALIGN`
+  - Ca Tối: Pendulum Wave 16 quả vàng đồng — thiết kế tái đồng pha đúng giây 60, piano trầm. [Vật lý, Magic] | 60s | Hook: `WATCH THEM ALIGN` done
 - **Ngày 2**
-  - Ca Sáng: Plinko 2.000 bi: ô nào thắng? — bi rơi qua đinh, đường cong chuông Gauss hiện dần, ô giữa đầy lên. [Vật lý] | 60s | Hook: `WHICH SLOT WINS?`
-  - Ca Tối: "Jingle Bells" bóng chơi nhạc (public domain, Lo-fi), trọn 2 vòng điệp khúc. [Satisfying] | 45s | Hook: `TURN THE SOUND ON`
+  - Ca Sáng: Plinko 2.000 bi: ô nào thắng? — bi rơi qua đinh, đường cong chuông Gauss hiện dần, ô giữa đầy lên. [Vật lý] | 60s | Hook: `WHICH SLOT WINS?` done
+  - Ca Tối: "Jingle Bells" bóng chơi nhạc (public domain, Lo-fi), trọn 2 vòng điệp khúc. [Satisfying] | 45s | Hook: `TURN THE SOUND ON` done
 - **Ngày 3**
-  - Ca Sáng: Escaping the Circle — vòng có khe nhỏ xoay chậm, bóng xanh băng lướt sát khe nhiều lần mới lọt, `ESCAPE CHANCE`. [Vật lý, Satisfying] | 50s | Hook: `CAN IT ESCAPE?`
+  - Ca Sáng: Escaping the Circle — vòng có khe nhỏ xoay chậm, bóng xanh băng lướt sát khe nhiều lần mới lọt, `ESCAPE CHANCE`. [Vật lý, Satisfying] | 50s | Hook: `CAN IT ESCAPE?` done 
   - Ca Tối: 1.000 hạt tụ thành hình ẩn (Bông tuyết) — tụ lần lượt 6 nhánh, không báo trước hình gì. [Magic] | 40s | Hook: `WHAT IS IT FORMING?`
 - **Ngày 4**
   - Ca Sáng: Lấp khung bằng bi giảm dần kích thước (Circle Packing) — `FILLED 0% -> 99.9%`, bi cuối vừa khít. [Satisfying] | 60s | Hook: `WILL IT FIT PERFECTLY?`
