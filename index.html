@@ -1,194 +1,75 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Misty Pentatonic — 03_Music_Bounce</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>80.000 hạt tụ thành cảnh Giáng sinh — 04_Particle_Morph</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100vh;
-      background: #05070c;
-      color: #e0f2fe;
+      min-height: 100vh; background: #05070c; color: #e0f2fe;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px;
     }
     #stage {
-      position: relative;
-      width: 100%;
-      max-width: 390px;
-      aspect-ratio: 9 / 16;
-      background: #07090f;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid rgba(56, 189, 248, 0.16);
+      position: relative; width: 100%; max-width: 390px; aspect-ratio: 9 / 16; background: #07090f;
+      border-radius: 18px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.18);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 189, 248, 0.06);
     }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    #hud {
-      position: absolute;
-      top: 24px;
-      left: 18px;
-      right: 18px;
-      text-align: center;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .hook {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      color: #e0f2fe;
-      text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-      margin-bottom: 6px;
-      transition: opacity 0.8s ease;
-    }
-    .sub-hud {
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      color: rgba(224, 242, 254, 0.65);
-      text-transform: uppercase;
-      font-variant-numeric: tabular-nums;
-    }
-    .sub-hud strong { color: #38bdf8; font-weight: 600; }
-    .bar-wrap {
-      width: 150px;
-      height: 2px;
-      background: rgba(224, 242, 254, 0.12);
-      border-radius: 99px;
-      margin: 9px auto 0;
-      overflow: hidden;
-    }
-    #progress-bar {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #c084fc);
-    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud { position: absolute; top: 22px; left: 16px; right: 16px; text-align: center; pointer-events: none; color: #e0f2fe; z-index: 5; }
+    #hook { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-shadow: 0 0 14px rgba(56, 189, 248, 0.5); transition: opacity 0.8s ease; min-height: 20px; }
+    #count { margin-top: 6px; font-size: 11px; letter-spacing: 0.14em; color: rgba(224, 242, 254, 0.72); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+    .bar { width: 150px; height: 2px; margin: 8px auto 0; background: rgba(224, 242, 254, 0.14); border-radius: 9px; overflow: hidden; }
+    #prog { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #fbbf24); }
     #banner {
-      position: absolute;
-      bottom: 34px;
-      left: 20px;
-      right: 20px;
-      text-align: center;
-      pointer-events: none;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: #c084fc;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      text-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+      position: absolute; bottom: 24px; left: 18px; right: 18px; text-align: center; pointer-events: none;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #fbbf24;
+      opacity: 0; transition: opacity 0.45s ease; text-shadow: 0 0 12px rgba(251, 191, 36, 0.45); z-index: 5;
     }
-    .controls {
-      width: 100%;
-      max-width: 390px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      align-items: center;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      align-items: center;
-    }
+    .controls { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 9px; align-items: center; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
     button {
-      border: 1px solid rgba(224, 242, 254, 0.18);
-      background: #0d121d;
-      color: #e0f2fe;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 8px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      font: 600 12px system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #e0f2fe;
+      background: #0d121d; border: 1px solid rgba(224, 242, 254, 0.18); border-radius: 999px; padding: 8px 15px;
+      cursor: pointer; transition: border-color 0.2s, background 0.2s;
     }
     button:hover { border-color: rgba(56, 189, 248, 0.55); }
-    button.primary {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #38bdf8;
-    }
-    .speed-group {
-      display: inline-flex;
-      background: #0d121d;
-      border: 1px solid rgba(224, 242, 254, 0.16);
-      border-radius: 999px;
-      padding: 2px;
-    }
-    .speed-group button {
-      border: 0;
-      background: transparent;
-      padding: 6px 11px;
-      color: rgba(224, 242, 254, 0.5);
-    }
-    .speed-group button.active {
-      background: rgba(192, 132, 252, 0.22);
-      color: #e9d5ff;
-    }
+    button.primary { background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.45); color: #38bdf8; }
+    .speed-group { display: inline-flex; background: #0d121d; border: 1px solid rgba(224, 242, 254, 0.16); border-radius: 999px; padding: 2px; }
+    .speed-group button { border: 0; background: transparent; padding: 6px 11px; color: rgba(224, 242, 254, 0.5); }
+    .speed-group button.active { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
     .debug-bar {
-      width: 100%;
-      padding: 7px 12px;
-      border-radius: 10px;
-      background: #0b0f18;
-      border: 1px solid rgba(224, 242, 254, 0.12);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: rgba(224, 242, 254, 0.72);
-      display: flex;
-      justify-content: space-between;
-      font-variant-numeric: tabular-nums;
+      width: 100%; padding: 7px 12px; border-radius: 10px; background: #0b0f18; border: 1px solid rgba(224, 242, 254, 0.12);
+      font-size: 11px; letter-spacing: 0.08em; color: rgba(224, 242, 254, 0.72); display: flex; justify-content: space-between; font-variant-numeric: tabular-nums;
     }
-    .debug-bar.out-of-range {
-      border-color: #f43f5e;
-      color: #fda4af;
-      background: rgba(244, 63, 94, 0.12);
-    }
+    .debug-bar.out-of-range { border-color: #f43f5e; color: #fda4af; background: rgba(244, 63, 94, 0.12); }
   </style>
 </head>
 <body>
-  <!-- KHUNG 9:16 SẠCH SẼ (CHỈ HUD TỐI GIẢN) -->
   <div id="stage">
     <div id="hud">
-      <div id="hook-text" class="hook">HEADPHONES ON</div>
-      <div class="sub-hud">
-        ORIGINAL BALLAD &nbsp;•&nbsp; NOTES <strong id="hud-notes">0/40</strong>
-      </div>
-      <div class="bar-wrap"><div id="progress-bar"></div></div>
+      <div id="hook">WHAT IS IT FORMING?</div>
+      <div id="count">0 / 80,000 PARTICLES</div>
+      <div class="bar"><div id="prog"></div></div>
     </div>
-    <canvas id="canvas"></canvas>
+    <canvas id="c"></canvas>
     <div id="banner"></div>
   </div>
 
-  <!-- ĐIỀU KHIỂN & DEBUG NẰM NGOÀI KHUNG 9:16 -->
   <div class="controls">
     <div class="btn-row">
       <button id="btn-start" class="primary">Start</button>
       <button id="btn-sound">Sound: ON</button>
       <div class="speed-group">
-        <button data-speed="1" class="active">1x</button>
-        <button data-speed="1.5">1.5x</button>
-        <button data-speed="2">2x</button>
+        <button data-s="1" class="sp active">1x</button>
+        <button data-s="1.5" class="sp">1.5x</button>
+        <button data-s="2" class="sp">2x</button>
       </div>
     </div>
-    <div id="debug-bar" class="debug-bar">
-      <span id="debug-time">ELAPSED: 0.0s / 48.0s</span>
-      <span id="debug-state">IDLE</span>
+    <div id="dbg-bar" class="debug-bar">
+      <span id="dbg-time">ELAPSED: 0.0s / 40.0s</span>
+      <span id="dbg-state">IDLE</span>
     </div>
   </div>
 
@@ -197,12 +78,13 @@
       // ==========================================
       // 1. CẤU HÌNH THỜI LƯỢNG & PRNG CÓ SEED
       // ==========================================
-      const DURATION = { min: 30, target: 48, max: 60 }; // Hạng B: 40-50s ở 1x
-      let SEED = 20261208;
+      const DURATION = { min: 30, target: 40, max: 60 };
+      let SEED = 20261224;
 
       function mulberry32(a) {
         return function () {
-          let t = (a += 0x6D2B79F5);
+          a = (a + 0x6D2B79F5) | 0;
+          let t = a;
           t = Math.imul(t ^ (t >>> 15), t | 1);
           t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -211,638 +93,520 @@
       let rng = mulberry32(SEED);
 
       // ==========================================
-      // 2. GIAI ĐIỆU TỰ SÁNG TÁC: NGŨ CUNG BALLAD TRẦM (A MINOR PENTATONIC)
+      // 2. WEB AUDIO API (CELESTA / CHUÔNG GIÓ + REVERB)
       // ==========================================
-      const FREQ = {
-        E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00,
-        A3: 220.00, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00,
-        A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99
-      };
-
-      // Tự sáng tác theo vòng hòa âm Ballad Á Đông (Am - F - C - G - Em - Am)
-      // [tên nốt, tần số giai điệu, độ dài nhịp (giây), tần số bè bass (nếu có), loại nốt]
-     const SCORE = [
-  // ---- VERSE: mộc mạc, tự sự mang âm hưởng ngũ cung buồn (Am - F - C - G) ----
-  ['E4', FREQ.E4, 1.20, FREQ.A2, '♪'],
-  ['G4', FREQ.G4, 1.20, null,    '♪'],
-  ['A4', FREQ.A4, 1.50, null,    '♩'],
-  ['G4', FREQ.G4, 0.90, null,    '♪'],
-  ['E4', FREQ.E4, 1.80, FREQ.F2, '♩'],
-  ['D4', FREQ.D4, 1.20, null,    '♪'],
-  ['C4', FREQ.C4, 1.20, null,    '♪'],
-  ['D4', FREQ.D4, 1.50, FREQ.C3, '♩'],
-  ['E4', FREQ.E4, 1.20, null,    '♪'],
-  ['G4', FREQ.G4, 1.20, null,    '♪'],
-  ['D4', FREQ.D4, 1.80, FREQ.G2, '♩'],
-  ['C4', FREQ.C4, 1.20, null,    '♪'],
-  ['A3', FREQ.A3, 2.10, FREQ.A2, '♩'],   // ngắt nghỉ cuối câu
-
-  // ---- PRE-CHORUS: dâng cảm xúc, nối lên điệp khúc (F - G) ----
-  ['C4', FREQ.C4, 1.20, FREQ.F2, '♪'],
-  ['D4', FREQ.D4, 1.20, null,    '♪'],
-  ['E4', FREQ.E4, 1.50, null,    '♩'],
-  ['G4', FREQ.G4, 1.20, null,    '♪'],
-  ['A4', FREQ.A4, 1.50, FREQ.G2, '♩'],
-  ['B4', FREQ.B4, 1.80, null,    '♩'],
-
-  // ---- ĐIỆP KHÚC 1: giai điệu cao trào, luyến láy đặc trưng ----
-  ['E5', FREQ.E5, 1.50, FREQ.A2, '♩'],
-  ['D5', FREQ.D5, 0.90, null,    '♪'],
-  ['E5', FREQ.E5, 1.20, null,    '♪'],
-  ['C5', FREQ.C5, 1.80, FREQ.F2, '♩'],
-  ['A4', FREQ.A4, 1.20, null,    '♪'],
-  ['C5', FREQ.C5, 1.20, null,    '♪'],
-  ['D5', FREQ.D5, 1.50, FREQ.C3, '♩'],
-  ['E5', FREQ.E5, 1.20, null,    '♪'],
-  ['G5', FREQ.G5, 2.10, FREQ.G2, '♩'],   // điểm nhấn vút cao
-
-  // ---- ĐIỆP KHÚC 2: đi xuống lắng đọng hơn ----
-  ['E5', FREQ.E5, 1.50, FREQ.A2, '♩'],
-  ['D5', FREQ.D5, 0.90, null,    '♪'],
-  ['C5', FREQ.C5, 1.20, null,    '♪'],
-  ['A4', FREQ.A4, 1.80, FREQ.F2, '♩'],
-  ['G4', FREQ.G4, 1.20, null,    '♪'],
-  ['E4', FREQ.E4, 1.20, FREQ.G2, '♪'],
-  ['D4', FREQ.D4, 1.50, null,    '♩'],
-  ['E4', FREQ.E4, 2.10, null,    '♩'],
-
-  // ---- KẾT: nốt trầm ngân dài lắng lại ----
-  ['A3', FREQ.A3, 2.40, FREQ.A2, '♩']
-];
-
-
-      // ==========================================
-      // 3. WEB AUDIO API (ELECTRIC PIANO TRẦM + REVERB)
-      // ==========================================
-      let audioCtx = null;
-      let masterGain = null;
-      let reverbNode = null;
-      let soundEnabled = true;
-      let lastNoteAt = 0;
+      let audioCtx = null, masterGain = null, reverbNode = null, soundEnabled = true;
+      let songGain = null, nextNote = 0;
 
       function initAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
         if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
           audioCtx = new AC();
-
           const comp = audioCtx.createDynamicsCompressor();
-          comp.threshold.value = -16;
-          comp.ratio.value = 5;
+          comp.threshold.value = -16; comp.ratio.value = 5;
           comp.connect(audioCtx.destination);
-
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = soundEnabled ? 0.65 : 0;
+          masterGain.gain.value = soundEnabled ? 0.62 : 0;
           masterGain.connect(comp);
 
-          // Reverb sâu 4.2s tạo không gian đêm trăng
-          const sr = audioCtx.sampleRate;
-          const len = Math.floor(sr * 4.2);
-          const ir = audioCtx.createBuffer(2, len, sr);
+          const sr = audioCtx.sampleRate, len = Math.floor(sr * 2.2);
+          const ir = audioCtx.createBuffer(2, len, sr), noise = mulberry32(1225);
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-              d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 2.8);
-            }
+            for (let i = 0; i < len; i++) d[i] = (noise() * 2 - 1) * Math.pow(1 - i / len, 3);
           }
           reverbNode = audioCtx.createConvolver();
           reverbNode.buffer = ir;
-
           const wet = audioCtx.createGain();
-          wet.gain.value = 0.52;
+          wet.gain.value = 0.24;
           reverbNode.connect(wet);
           wet.connect(masterGain);
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
       }
 
-      function playPianoNote(freq, bassFreq) {
-        if (!audioCtx || !soundEnabled) return;
+      // Jingle Bells (1857, thuộc phạm vi công cộng), điệp khúc 16 ô nhịp.
+      const melody = [
+        'E-E-E---', 'E-E-E---', 'E-G-C-D-', 'E-------',
+        'F-F-F-F-', 'F-E-E-EE', 'E-D-D-E-', 'D---G---',
+        'E-E-E---', 'E-E-E---', 'E-G-C-D-', 'E-------',
+        'F-F-F-F-', 'F-E-E-EE', 'G-G-F-D-', 'C-------'
+      ];
+      const treble = { C: 72, D: 74, E: 76, F: 77, G: 79 };
+      const chords = { C: [48, 55, 60, 64], F: [41, 53, 57, 60], D: [50, 57, 60, 66], G: [43, 55, 59, 62] };
+      const harmony = 'CCCCFCDGCCCCFCGC';
+      const beat = DURATION.target / (melody.length * 4);
+      const score = [];
+      function note(at, pitch, volume, length, type = 'sine') {
+        score.push({ time: at * beat, pitch, volume, length: length * beat, type });
+      }
+      melody.forEach((bar, m) => {
+        const start = m * 4, chord = chords[harmony[m]], final = m === melody.length - 1;
+        for (let j = 0; j < bar.length; j++) {
+          const key = treble[bar[j]];
+          if (!key) continue;
+          note(start + j / 2, key, 0.19, final ? 4 : 2.4);
+          note(start + j / 2, key + 12, 0.046, 0.7, 'triangle');
+        }
+        if (final) {
+          chord.forEach((key, j) => note(start + j * 0.07, key, 0.11, 3.75));
+          note(start + 0.5, 79, 0.06, 3.5);
+        } else {
+          note(start, chord[0], 0.13, 3.4);
+          note(start + 2, chord[1] - 12, 0.09, 2.3);
+          [1, 2, 3, 2].forEach((k, j) => note(start + j + 0.5, chord[k], 0.052, 1.6, 'triangle'));
+          if (m >= 8) note(start + 3.5, chord[3] + 12, 0.045, 1.3);
+        }
+      });
+      score.sort((a, b) => a.time - b.time);
+
+      function restartMusic() {
+        nextNote = 0;
+        if (!audioCtx) return;
+        if (songGain) {
+          const old = songGain;
+          old.gain.setTargetAtTime(0, audioCtx.currentTime, 0.008);
+          setTimeout(() => old.disconnect(), 100);
+        }
+        songGain = audioCtx.createGain();
+        songGain.connect(masterGain);
+        songGain.connect(reverbNode);
+      }
+      function playTone(event, at) {
+        const osc = audioCtx.createOscillator(), env = audioCtx.createGain();
+        const end = at + event.length / speed;
+        osc.type = event.type;
+        osc.frequency.value = 440 * 2 ** ((event.pitch - 69) / 12);
+        env.gain.setValueAtTime(0, at);
+        env.gain.linearRampToValueAtTime(event.volume, at + 0.009);
+        env.gain.exponentialRampToValueAtTime(0.0001, end);
+        osc.connect(env); env.connect(songGain);
+        osc.start(at); osc.stop(end + 0.01);
+      }
+      function scheduleMusic() {
+        if (!songGain) return;
         const now = audioCtx.currentTime;
-        if (now - lastNoteAt < 0.08) return;
-        lastNoteAt = now;
-
-        const playVoice = (f, vol, dur, type = 'sine') => {
-          const osc = audioCtx.createOscillator();
-          const over = audioCtx.createOscillator();
-          const env = audioCtx.createGain();
-          const overEnv = audioCtx.createGain();
-
-          osc.type = type;
-          osc.frequency.setValueAtTime(f, now);
-          over.type = 'triangle';
-          over.frequency.setValueAtTime(f * 2, now);
-
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(vol, now + 0.015);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-          overEnv.gain.setValueAtTime(0.0001, now);
-          overEnv.gain.linearRampToValueAtTime(vol * 0.16, now + 0.01);
-          overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-
-          osc.connect(env);
-          over.connect(overEnv);
-          overEnv.connect(env);
-          env.connect(masterGain);
-          env.connect(reverbNode);
-
-          osc.start(now);
-          over.start(now);
-          osc.stop(now + dur + 0.08);
-          over.stop(now + 0.3);
-        };
-
-        playVoice(freq, 0.18, 2.2, 'sine');
-        if (bassFreq) playVoice(bassFreq, 0.11, 3.2, 'sine');
+        while (nextNote < score.length && score[nextNote].time <= simTime + 0.1 * speed) {
+          const event = score[nextNote++];
+          playTone(event, now + Math.max(0, (event.time - simTime) / speed));
+        }
       }
 
-      function playFinaleChord() {
-        if (!audioCtx || !soundEnabled) return;
-        const now = audioCtx.currentTime;
-        // Hợp âm Am9 trầm lắng ngân dài
-        const chord = [FREQ.A2, FREQ.E3, FREQ.B3, FREQ.C4, FREQ.E4, FREQ.A4];
-        chord.forEach((f, i) => {
-          const osc = audioCtx.createOscillator();
-          const env = audioCtx.createGain();
-          osc.type = i < 2 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(f, now);
+      // ==========================================
+      // 3. CANVAS, HẰNG SỐ & BỐ CỤC NHÂN VẬT
+      // ==========================================
+      // N = 80.000 hạt. GAP ngắn hơn để các nhân vật kịp cử động trước khi xe cất cánh.
+      const W = 390, H = 693, N = 80000, S = 2, T0 = 2, GAP = 4.4, DT = 1 / 60;
+      const ANIM_START = 27, TAKEOFF = 35.2;
+      const cv = document.getElementById('c');
+      const ctx = cv.getContext('2d');
+      cv.width = W * S; cv.height = H * S;
+      ctx.scale(S, S);
 
-          const peak = i < 2 ? 0.14 : 0.05;
-          env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peak, now + 0.12 + i * 0.04);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
+      const $ = (id) => document.getElementById(id);
+      const hookEl = $('hook'), countEl = $('count'), progEl = $('prog'), bannerEl = $('banner');
+      const btnStart = $('btn-start'), btnSound = $('btn-sound');
+      const dbgBar = $('dbg-bar'), dbgTime = $('dbg-time'), dbgState = $('dbg-state');
+      function showBanner(text) { bannerEl.textContent = text; bannerEl.style.opacity = '1'; }
 
-          osc.connect(env);
-          env.connect(masterGain);
-          env.connect(reverbNode);
-          osc.start(now);
-          osc.stop(now + 4.9);
+      // Vị trí từng nhân vật: bx = tâm ngang, gy = độ lệch mặt đất, k = tỉ lệ
+      const SNOW = { bx: 50, gy: 5, k: 0.8 };
+      const SANTA = { bx: 148, gy: 1, k: 0.86 };
+      const SLEIGH = { bx: 228, gy: 0, k: 1 };
+      const wp = (f, lx, ly) => [f.bx + f.k * lx, 500 + f.gy + f.k * (ly - 500) - 30]; // toạ độ cục bộ -> toạ độ canvas
+
+      // Mỗi điểm ảnh mang 2 nhãn: stage (thứ tự hạt tụ lại) trong kênh R, part (bộ phận cử động) trong kênh G.
+      // part: 0 nền · 1 người tuyết · 2 tay người tuyết · 3 ông già Noel · 4 tay vẫy của ông · 5 xe + tuần lộc
+      function scene(g, L) {
+        let st = 0, pt = 0, s = 11;
+        const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        const F = (c) => { const v = L ? `rgb(${st * 40},${pt * 40},0)` : c; g.fillStyle = v; g.strokeStyle = v; };
+        const T = (a, b) => { st = a; pt = b; };
+        const E = (x, y, rx, ry, c, rot = 0) => { F(c); g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 6.2832); g.fill(); };
+        const R = (x, y, w, h, c, rd = 0) => { F(c); g.beginPath(); g.roundRect(x, y, w, h, rd); g.fill(); };
+        const Ln = (x1, y1, x2, y2, w, c) => { F(c); g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+        const Sh = (x, y, rx, ry, d, l) => { E(x, y, rx, ry, d); E(x - rx * .12, y - ry * .12, rx * .88, ry * .88, l); };
+        const P = (c, f) => { F(c); g.beginPath(); f(g); g.fill(); };
+        const K = (c, w, f) => { F(c); g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); f(g); g.stroke(); };
+        const fig = (f, fn) => { g.save(); g.translate(f.bx, 500 + f.gy); g.scale(f.k, f.k); g.translate(0, -500); fn(); g.restore(); };
+        g.translate(0, -30);
+
+        // Nền: trăng, sao, tuyết, mặt đất, lời chúc
+        T(5, 0);
+        Sh(322, 170, 28, 28, '#e9c86c', '#fff3b0'); E(312, 162, 5, 5, '#ecd27e'); E(330, 180, 4, 4, '#ecd27e'); E(326, 160, 3, 3, '#ecd27e');
+        for (let i = 0; i < 40; i++) {
+          const x = 10 + r() * 370, y = 125 + r() * 190;
+          if (Math.hypot(x - 322, y - 170) < 40) continue;
+          E(x, y, 1 + r() * .9, 1 + r() * .9, r() < .5 ? '#bae6fd' : '#fef3c7');
+        }
+        for (let i = 0; i < 70; i++) E(8 + r() * 374, 150 + r() * 340, 1 + r() * .8, 1 + r() * .8, '#f1f5f9');
+        K('#bfdbfe', 8, (g) => g.ellipse(195, 620, 520, 120, 0, 0, 6.2832));
+        K('#f8fafc', 4, (g) => g.ellipse(195, 618, 520, 120, 0, 0, 6.2832));
+        F('#fbbf24');
+        let fs = 34; const t1 = 'MERRY CHRISTMAS';
+        g.textAlign = 'center'; g.font = `bold ${fs}px Georgia,serif`;
+        while (g.measureText(t1).width > 340 && fs > 18) { fs--; g.font = `bold ${fs}px Georgia,serif`; }
+        g.fillText(t1, 195, 578);
+        F('#bae6fd'); g.font = 'bold 17px Georgia,serif'; g.fillText('GIÁNG SINH AN LÀNH', 195, 612);
+
+        // Xe trượt tuyết đầy quà (stage 0, part 5)
+        T(0, 5);
+        fig(SLEIGH, () => {
+          Sh(20, 404, 24, 30, '#8a5a12', '#c58a2a'); Ln(10, 378, 30, 378, 4, '#fbbf24');
+          R(-36, 410, 26, 30, '#22c55e', 2); R(-26, 410, 5, 30, '#ef4444'); R(-36, 422, 26, 5, '#ef4444');
+          R(-4, 396, 22, 44, '#3b82f6', 2); R(4, 396, 5, 44, '#fbbf24'); R(-4, 414, 22, 5, '#fbbf24');
+          R(32, 418, 20, 22, '#a855f7', 2); R(40, 418, 4, 22, '#fde68a'); R(32, 426, 20, 4, '#fde68a');
+          P('#a3162a', (g) => { g.moveTo(-46, 440); g.lineTo(46, 440); g.quadraticCurveTo(60, 452, 46, 484); g.lineTo(-38, 484); g.quadraticCurveTo(-54, 470, -46, 440); });
+          P('#d32f3f', (g) => { g.moveTo(-42, 444); g.lineTo(42, 444); g.quadraticCurveTo(53, 454, 42, 478); g.lineTo(-34, 478); g.quadraticCurveTo(-47, 468, -42, 444); });
+          R(-48, 437, 96, 7, '#fbbf24', 3); E(0, 462, 22, 7, '#f59e0b'); E(0, 462, 10, 3, '#fde68a');
+          K('#e5b94c', 4, (g) => { g.moveTo(-52, 498); g.lineTo(52, 498); g.quadraticCurveTo(70, 498, 64, 478); });
+          Ln(-28, 484, -28, 497, 4, '#e5b94c'); Ln(28, 484, 28, 497, 4, '#e5b94c');
+        });
+
+        // Hai chú tuần lộc kéo xe, quay mặt sang phải (stage 2 thân, stage 4 sừng và dây)
+        const deer = (bx, gy, k, c) => {
+          g.save(); g.translate(bx, 500 + gy); g.scale(-k, k); g.translate(0, -500);
+          T(2, 5);
+          [[-26, 462, -27], [-12, 466, -11], [14, 466, 14], [28, 462, 30]].forEach(([x, y, x2]) => { Ln(x, y, x2, 497, 7, c.leg); E(x2, 499, 5, 3, '#4a3320'); });
+          Sh(0, 448, 42, 24, c.d, c.l); E(2, 462, 30, 8, '#e4c9a1'); E(43, 436, 7, 6, '#f8fafc');
+          P(c.n, (g) => { g.moveTo(-30, 436); g.quadraticCurveTo(-44, 410, -48, 386); g.lineTo(-30, 380); g.quadraticCurveTo(-18, 410, -10, 436); });
+          E(-30, 428, 11, 13, '#f3e7d3');
+          E(-48, 382, 16, 11, c.n, -.5); E(-62, 389, 11, 7, '#d6b48a', -.35); E(-70, 391, 3.6, 3.2, '#4a2f1a'); E(-50, 378, 2.2, 2.2, '#0b1220');
+          E(-38, 370, 4, 9, c.d, .5); E(-38, 371, 2, 5, '#e4a98a', .5);
+          T(4, 5);
+          [[0, 0, '#ecd9b6'], [11, 3, '#c9b48e']].forEach(([ox, oy, col]) => {
+            K(col, 3.5, (g) => { g.moveTo(-44 + ox, 372 + oy); g.quadraticCurveTo(-56 + ox, 346 + oy, -40 + ox, 326 + oy); });
+            K(col, 3, (g) => { g.moveTo(-50 + ox, 352 + oy); g.lineTo(-64 + ox, 346 + oy); g.moveTo(-47 + ox, 340 + oy); g.lineTo(-58 + ox, 326 + oy); g.moveTo(-41 + ox, 331 + oy); g.lineTo(-28 + ox, 318 + oy); });
+          });
+          Ln(-34, 416, -18, 420, 5, '#dc2626'); Ln(-32, 428, -14, 456, 5, '#dc2626'); E(-24, 442, 5.5, 5.5, '#fbbf24');
+          g.restore();
+        };
+        deer(306, -4, 0.8, { leg: '#4f3219', d: '#5e3a1c', l: '#8a5c33', n: '#7c5230' });
+        deer(326, 3, 0.85, { leg: '#6b4423', d: '#7a4b25', l: '#b07a45', n: '#a06a3a' });
+        T(4, 5); fig(SLEIGH, () => { Ln(56, 452, 98, 444, 2.5, '#e5b94c'); });   // dây kéo nối xe với tuần lộc
+
+        // Người tuyết: tay vẫy (part 2) nằm sau thân, thân (part 1)
+        T(1, 2);
+        fig(SNOW, () => { Ln(-24, 392, -52, 362, 4, '#8b5a2b'); Ln(-44, 372, -52, 380, 3, '#8b5a2b'); Ln(-48, 367, -58, 366, 3, '#8b5a2b'); });
+        T(1, 1);
+        fig(SNOW, () => {
+          Ln(26, 394, 50, 386, 4, '#8b5a2b'); Ln(46, 387, 52, 380, 3, '#8b5a2b'); Ln(46, 388, 54, 391, 3, '#8b5a2b');   // tay đón quà
+          Sh(0, 460, 40, 40, '#a9c3e0', '#eef5fc'); Sh(0, 394, 30, 30, '#a9c3e0', '#eef5fc'); Sh(0, 346, 22, 22, '#a9c3e0', '#f4f9fe');
+          E(-5, 341, 2.6, 2.6, '#0b1220'); E(11, 341, 2.6, 2.6, '#0b1220');
+          for (let k = 0; k < 5; k++) E(-2 + 4 * k, 354 + 3 * Math.sin(k / 4 * Math.PI), 1.5, 1.5, '#0b1220');
+          [388, 399, 410].forEach((y) => E(0, y, 3, 3, '#0b1220'));
+          P('#fb923c', (g) => { g.moveTo(5, 345); g.lineTo(32, 349); g.lineTo(5, 353); });
+          R(-24, 362, 48, 11, '#dc2626', 5); R(-10, 362, 6, 11, '#fecaca'); R(8, 362, 6, 11, '#fecaca'); R(10, 368, 10, 30, '#dc2626', 3); R(10, 380, 10, 5, '#fecaca');
+          T(4, 1);
+          E(0, 326, 25, 5.5, '#2b2f6b'); R(-15, 294, 30, 32, '#3b3f8f', 3); R(-15, 312, 30, 7, '#ef4444'); R(-12, 296, 5, 16, '#5b61c9', 2);
+        });
+
+        // Ông già Noel: thân (stage 0), đầu và tay đưa quà (stage 3), tay vẫy (part 4)
+        fig(SANTA, () => {
+          T(0, 3);
+          E(-14, 497, 17, 8, '#5b341c'); E(16, 497, 17, 8, '#5b341c'); E(-16, 494, 9, 3, '#8a5a3a'); E(14, 494, 9, 3, '#8a5a3a');
+          R(-26, 462, 22, 36, '#a31621', 5); R(4, 462, 22, 36, '#a31621', 5);
+          Sh(0, 412, 48, 64, '#a61b2b', '#e5383b');
+          R(-52, 470, 104, 8, '#cfe0f4', 4); R(-52, 462, 104, 12, '#f8fafc', 6);
+          R(-5, 372, 10, 92, '#f1f5f9', 4);
+          R(-49, 420, 98, 11, '#52525b', 3); R(-10, 417, 20, 17, '#fbbf24', 3); R(-6, 421, 12, 9, '#fde68a', 2);
+          T(3, 3);
+          Ln(-38, 376, -58, 394, 17, '#cf2a37');                                   // tay đưa quà cho người tuyết
+          R(-80, 374, 22, 22, '#3b82f6', 2); R(-71, 374, 4, 22, '#fbbf24'); R(-80, 383, 22, 4, '#fbbf24'); E(-69, 372, 5, 3, '#fbbf24');
+          E(-60, 396, 10, 10, '#f8fafc'); E(-64, 398, 7, 7, '#e6edf5');
+          E(0, 334, 19, 19, '#f6c59f'); E(-10, 340, 4, 3, '#f0928a'); E(10, 340, 4, 3, '#f0928a');
+          Sh(0, 352, 23, 22, '#d6e3f2', '#ffffff'); E(-8, 341, 9, 5, '#fff', -.4); E(8, 341, 9, 5, '#fff', .4); E(0, 338, 4, 3.5, '#e8967f');
+          E(-8, 332, 1.8, 2.2, '#1f2937'); E(6, 332, 1.8, 2.2, '#1f2937');
+          P('#d62839', (g) => { g.moveTo(-22, 324); g.quadraticCurveTo(-18, 282, 30, 278); g.quadraticCurveTo(26, 300, 24, 324); });
+          R(-26, 318, 52, 13, '#f8fafc', 6); Sh(32, 279, 9, 9, '#d8e4f0', '#ffffff');
+          T(3, 4);
+          Ln(38, 376, 60, 350, 17, '#cf2a37'); E(62, 347, 10, 10, '#f8fafc'); E(65, 340, 7, 7, '#e6edf5');   // tay giơ lên vẫy
         });
       }
 
-      // ==========================================
-      // 4. CANVAS 9:16 RETINA & HỆ TỌA ĐỘ NỐT NHẠC
-      // ==========================================
-      const canvas = document.getElementById('canvas');
-      const ctx = canvas.getContext('2d');
-      const W = 390, H = 693;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.scale(dpr, dpr);
-
-      const hookText = document.getElementById('hook-text');
-      const hudNotes = document.getElementById('hud-notes');
-      const progressBar = document.getElementById('progress-bar');
-      const bannerEl = document.getElementById('banner');
-      const btnStart = document.getElementById('btn-start');
-      const btnSound = document.getElementById('btn-sound');
-      const speedBtns = document.querySelectorAll('.speed-btn');
-      const debugBar = document.getElementById('debug-bar');
-      const debugTime = document.getElementById('debug-time');
-      const debugState = document.getElementById('debug-state');
-
-      const GRAVITY = 420;
-      const BALL_R = 8.5;
-      const FIXED_DT = 1 / 60;
-
-      let state = 'idle'; // 'idle' | 'running' | 'payoff' | 'ended'
-      let speedMult = 1;
-      let simTime = 0;
-      let outroTimer = 0;
-      let accumulator = 0;
-      let lastFrameTime = performance.now();
-
-      let notes = [];
-      let ball = { x: 0, y: 0, vx: 0, vy: 0, trail: [] };
-      let ripples = [];
-      let particles = [];
-      let stars = [];
-      let camY = 0;
-      let nextIdx = 0;
-      let midpointShown = false;
-      let nearMissShown = false;
-      let secretStarShown = false;
-
-      function easeInOut(t) {
-        t = Math.max(0, Math.min(1, t));
-        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      function renderMask(L) {
+        const c = document.createElement('canvas');
+        c.width = W * S; c.height = H * S;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.scale(S, S);
+        scene(g, L);
+        return g.getImageData(0, 0, W * S, H * S).data;
       }
 
-      function showBanner(text) {
-        bannerEl.textContent = text;
-        bannerEl.style.opacity = '1';
-      }
-
-      function buildStage() {
-        notes = [];
-        let t = 0.85; // Giây 0.85 chạm nốt đầu tiên
-        let y = 260;
-
-        for (let i = 0; i < SCORE.length; i++) {
-          const [label, freq, dur, bass, symbol] = SCORE[i];
-          // Bố trí nốt nhạc uốn lượn nhẹ từ trái qua phải như dòng suối âm thanh
-          const wave = Math.sin(i * 0.72) * 108 + Math.cos(i * 0.31) * 26;
-          const x = W / 2 + wave;
-          const isPurple = i >= Math.floor(SCORE.length * 0.5);
-
-          notes.push({
-            id: i,
-            label,
-            freq,
-            bass,
-            symbol,
-            t,
-            x,
-            y,
-            isPurple,
-            hit: false,
-            glow: 0,
-            bounceOffset: 0
-          });
-
-          t += dur;
-          y += 58 + dur * 24;
+      // ==========================================
+      // 4. CHIA 80.000 HẠT THEO ĐIỂM ẢNH & THEO BỘ PHẬN
+      // ==========================================
+      const A = renderMask(false), B = renderMask(true), WP = W * S, HP = H * S;
+      const pixels = [], tiles = [0];
+      for (let y = 0; y < HP; y += 3) {
+        for (let x = 0; x < WP; x += 3) {
+          for (let row = y; row < Math.min(y + 3, HP); row++) {
+            for (let col = x; col < Math.min(x + 3, WP); col++) {
+              const p = row * WP + col;
+              if (A[4 * p + 3]) pixels.push(p);
+            }
+          }
+          if (pixels.length > tiles[tiles.length - 1]) tiles.push(pixels.length);
         }
-
-        // Bụi sao nền tĩnh lặng (có 1 ngôi sao ẩn đổi màu tím ở giữa bài để xem lại tìm)
-        stars = Array.from({ length: 42 }, (_, idx) => ({
-          x: rng() * W,
-          y: rng() * (y + 300),
-          r: 0.7 + rng() * 1.3,
-          a: 0.12 + rng() * 0.28,
-          isSecret: idx === 17
-        }));
+      }
+      const tileCount = tiles.length - 1, n = Math.max(N, tileCount);
+      const offsets = new Uint32Array(n + 1);
+      let assigned = 0;
+      for (let t = 1; t <= tileCount; t++) {
+        const start = tiles[t - 1], end = tiles[t];
+        const extra = Math.floor((end - t) * (n - tileCount) / Math.max(1, pixels.length - tileCount));
+        const count = t + extra - assigned;
+        for (let k = 1; k <= count; k++) offsets[++assigned] = start + Math.floor((end - start) * k / count);
       }
 
-      function computeLaunch(fromIdx) {
-        const cur = notes[fromIdx];
-        const nxt = notes[fromIdx + 1];
-        if (!nxt) return;
-        const dt = nxt.t - cur.t;
-        const startX = cur.x;
-        const startY = cur.y - BALL_R - 2;
-        const endX = nxt.x;
-        const endY = nxt.y - BALL_R - 2;
-        ball.x = startX;
-        ball.y = startY;
-        ball.vx = (endX - startX) / dt;
-        ball.vy = (endY - startY - 0.5 * GRAVITY * dt * dt) / dt;
+      // Mỗi bộ phận có một lớp riêng, cắt theo khung bao, để sau khi hạt đã tới đích còn xoay/lắc được.
+      const PP = new Uint8Array(WP * HP), bounds = Array.from({ length: 6 }, () => [1e9, 1e9, -1, -1]);
+      for (const p of pixels) {
+        const k = Math.min(5, Math.round(B[4 * p + 1] / 40)), x = p % WP, y = (p / WP) | 0, b = bounds[k];
+        PP[p] = k;
+        if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y;
       }
+      const PL = bounds.map((b) => {
+        if (b[2] < 0) return null;
+        const w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const cx = c.getContext('2d'), img = cx.createImageData(w, h);
+        return { x0: b[0], y0: b[1], w, h, cv: c, cx, img, u32: new Uint32Array(img.data.buffer), dirty: true };
+      });
+      const colors = new Uint32Array(A.buffer);
+      function land(i) {
+        for (let k = offsets[i]; k < offsets[i + 1]; k++) {
+          const p = pixels[k], L = PL[PP[p]];
+          L.u32[(((p / WP) | 0) - L.y0) * L.w + (p % WP - L.x0)] = colors[p];
+          L.dirty = true;
+        }
+      }
+      function drawPart(k) {
+        const L = PL[k];
+        if (!L) return;
+        if (L.dirty) { L.cx.putImageData(L.img, 0, 0); L.dirty = false; }
+        ctx.drawImage(L.cv, L.x0 / S, L.y0 / S, L.w / S, L.h / S);
+      }
+      function withTf(px, py, rot, tx, ty, sc, fn) {
+        ctx.save(); ctx.translate(px + tx, py + ty); ctx.rotate(rot); ctx.scale(sc, sc); ctx.translate(-px, -py); fn(); ctx.restore();
+      }
+
+      const TX = new Float32Array(n), TY = new Float32Array(n), STG = new Uint8Array(n), DEL = new Float32Array(n), PRT = new Uint8Array(n);
+      const gm = new Map(), yr = Array.from({ length: 6 }, () => [1e9, -1e9]);
+      for (let i = 0; i < n; i++) {
+        const p = pixels[(offsets[i] + offsets[i + 1]) >> 1], o = p * 4;
+        TX[i] = (p % WP + 0.5) / S; TY[i] = (Math.floor(p / WP) + 0.5) / S;
+        const sg = Math.min(5, Math.round(B[o] / 40)); STG[i] = sg; PRT[i] = PP[p];
+        yr[sg][0] = Math.min(yr[sg][0], TY[i]); yr[sg][1] = Math.max(yr[sg][1], TY[i]);
+        const q = ((A[o] >> 3) << 10) | ((A[o + 1] >> 3) << 5) | (A[o + 2] >> 3);
+        if (!gm.has(q)) gm.set(q, []);
+        gm.get(q).push(i);
+      }
+      for (let i = 0; i < n; i++) { const [a, b] = yr[STG[i]]; DEL[i] = (b - TY[i]) / Math.max(1, b - a); }
+      const groups = [...gm.entries()].map(([q, idx]) => ({
+        c: `rgb(${((q >> 10) << 3) | 4},${(((q >> 5) & 31) << 3) | 4},${((q & 31) << 3) | 4})`, idx
+      }));
+
+      const X = new Float32Array(n), Y = new Float32Array(n), VX = new Float32Array(n), VY = new Float32Array(n);
+      const CALL = new Float32Array(n), ST = new Uint8Array(n);
+      const bgIdx = []; for (let i = 0; i < n; i++) if (PRT[i] === 0) bgIdx.push(i);
+      const spark = Array.from({ length: 240 }, () => bgIdx[Math.floor(rng() * bgIdx.length)]);   // chỉ sao nền lấp lánh
+      const trail = [];
+
+      // ==========================================
+      // 5. PACING CONTROLLER & VÒNG LẶP VẬT LÝ
+      // ==========================================
+      let state = 'idle', simTime = 0, speed = 1, acc = 0, last = 0, gathered = 0;
+      let midpointShown = false, nearMissShown = false;
+
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
+      function easeInOut(t) { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
       function reset() {
         rng = mulberry32(SEED);
-        buildStage();
-        ripples = [];
-        particles = [];
-        simTime = 0;
-        outroTimer = 0;
-        accumulator = 0;
-        nextIdx = 0;
-        midpointShown = false;
-        nearMissShown = false;
-        secretStarShown = false;
-
-        // Quả bóng bắt đầu rơi nhẹ từ trên xuống để chạm nốt đầu tiên ở giây 0.85
-        const first = notes[0];
-        const t0 = first.t;
-        ball.x = first.x - 42;
-        ball.y = (first.y - BALL_R - 2) - 0.5 * GRAVITY * t0 * t0 - 110 * t0;
-        ball.vx = 42 / t0;
-        ball.vy = 110;
-        ball.trail = [];
-
-        camY = first.y - H * 0.48;
-        hookText.style.opacity = '1';
-        bannerEl.style.opacity = '0';
-        hudNotes.textContent = `0/${notes.length}`;
-        progressBar.style.width = '0%';
-        debugBar.classList.remove('out-of-range');
-        debugTime.textContent = `ELAPSED: 0.0s / ${DURATION.target.toFixed(1)}s`;
-        debugState.textContent = 'IDLE';
-      }
-
-      function spawnHitFX(x, y, isPurple) {
-        const col = isPurple ? '#c084fc' : '#38bdf8';
-        ripples.push({ x, y, r: 10, alpha: 0.75, color: col });
-        for (let i = 0; i < 8; i++) {
-          if (particles.length > 180) particles.shift();
-          const a = -Math.PI + rng() * Math.PI;
-          const spd = 28 + rng() * 56;
-          particles.push({
-            x, y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
-            r: 1.1 + rng() * 1.4,
-            alpha: 0.8,
-            decay: 0.7 + rng() * 0.5,
-            color: col
-          });
+        simTime = 0; acc = 0; gathered = 0; trail.length = 0;
+        for (const L of PL) if (L) { L.u32.fill(0); L.dirty = true; }
+        midpointShown = false; nearMissShown = false;
+        for (let i = 0; i < n; i++) {
+          X[i] = rng() * W; Y[i] = rng() * H;
+          VX[i] = (rng() - 0.5) * 18; VY[i] = (rng() - 0.5) * 18;
+          ST[i] = 0;
+          CALL[i] = T0 + STG[i] * GAP + DEL[i] * 2.2 + rng() * 0.5;
         }
+        hookEl.textContent = 'WHAT IS IT FORMING?'; hookEl.style.opacity = '1';
+        bannerEl.style.opacity = '0';
+        countEl.textContent = `0 / ${n.toLocaleString('en-US')} PARTICLES`;
+        progEl.style.width = '0%';
+        dbgBar.classList.remove('out-of-range');
+        dbgTime.textContent = `ELAPSED: 0.0s / ${DURATION.target.toFixed(1)}s`;
+        dbgState.textContent = 'IDLE';
       }
 
-      function stepPhysics(dt) {
-        if (state === 'running') {
-          // Tích phân trọng lực thật
-          ball.vy += GRAVITY * dt;
-          ball.x += ball.vx * dt;
-          ball.y += ball.vy * dt;
+      function step(dt) {
+        const p = easeInOut(simTime / DURATION.target);
+        if (simTime >= DURATION.target * 0.5 && !midpointShown) { midpointShown = true; showBanner('HALFWAY • THE SCENE EMERGES'); }
+        if (simTime >= DURATION.target * 0.82 && !nearMissShown) { nearMissShown = true; showBanner('THE SLEIGH IS TAKING OFF'); }
 
-          ball.trail.push({ x: ball.x, y: ball.y });
-          if (ball.trail.length > 22) ball.trail.shift();
-
-          if (simTime > 3.5) hookText.style.opacity = '0.28';
-
-          // Kiểm tra chạm nốt nhạc tiếp theo đúng thời điểm vật lý
-          if (nextIdx < notes.length) {
-            const target = notes[nextIdx];
-            if (simTime >= target.t) {
-              target.hit = true;
-              target.glow = 1;
-              target.bounceOffset = 5;
-
-              playPianoNote(target.freq, target.bass);
-              spawnHitFX(target.x, target.y, target.isPurple);
-
-              hudNotes.textContent = `${nextIdx + 1}/${notes.length}`;
-              progressBar.style.width = `${Math.round(((nextIdx + 1) / notes.length) * 100)}%`;
-
-              // Midpoint re-hook (~50%)
-              if (nextIdx === Math.floor(notes.length * 0.5) && !midpointShown) {
-                midpointShown = true;
-                secretStarShown = true;
-                showBanner('HALFWAY • MOONLIGHT SHIFT');
-              }
-
-              // Near-miss / Ritardando (~82%)
-              if (nextIdx === Math.floor(notes.length * 0.82) && !nearMissShown) {
-                nearMissShown = true;
-                showBanner('RITARDANDO • LISTEN CLOSELY');
-              }
-
-              if (nextIdx < notes.length - 1) {
-                computeLaunch(nextIdx);
-                nextIdx++;
-              } else {
-                // Payoff cuối bản nhạc
-                nextIdx++;
-                state = 'payoff';
-                ball.vx = 0;
-                ball.vy = -65;
-                playFinaleChord();
-                showBanner('FINALE • AM9 CHORD');
-              }
+        for (let i = 0; i < n; i++) {
+          const s = ST[i];
+          if (s === 2) continue;
+          if (s === 0) {
+            if (simTime >= CALL[i]) { ST[i] = 1; continue; }
+            VX[i] = (VX[i] + (rng() - 0.5) * 90 * dt) * 0.992;
+            VY[i] = (VY[i] + (rng() - 0.5) * 90 * dt) * 0.992;
+            X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
+            if (X[i] < 0 || X[i] > W) { VX[i] *= -1; X[i] = Math.max(0, Math.min(W, X[i])); }
+            if (Y[i] < 0 || Y[i] > H) { VY[i] *= -1; Y[i] = Math.max(0, Math.min(H, Y[i])); }
+          } else {
+            const dx = TX[i] - X[i], dy = TY[i] - Y[i], spring = 6 + p * 1.5;
+            VX[i] += (spring * dx - 3.6 * VX[i]) * dt;
+            VY[i] += (spring * dy - 3.6 * VY[i]) * dt;
+            X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
+            if ((dx * dx + dy * dy < 1.4 && VX[i] * VX[i] + VY[i] * VY[i] < 225) || simTime > CALL[i] + 4.5) {
+              ST[i] = 2; X[i] = TX[i]; Y[i] = TY[i]; land(i); gathered++;
             }
           }
-        } else if (state === 'payoff') {
-          ball.vy += GRAVITY * 0.25 * dt;
-          ball.x += ball.vx * dt;
-          ball.y += ball.vy * dt;
-          ball.trail.push({ x: ball.x, y: ball.y });
-          if (ball.trail.length > 22) ball.trail.shift();
         }
-
-        // Camera cuộn êm ái theo quả bóng
-        const targetCamY = ball.y - H * 0.45;
-        camY += (targetCamY - camY) * Math.min(1, dt * 3.8);
-
-        for (const n of notes) {
-          n.glow = Math.max(0, n.glow - dt * 1.1);
-          n.bounceOffset *= Math.pow(0.02, dt);
-        }
-
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += 42 * dt;
-          rp.alpha -= 0.55 * dt;
-          if (rp.alpha <= 0) ripples.splice(i, 1);
-        }
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const pt = particles[i];
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          pt.alpha -= pt.decay * dt;
-          if (pt.alpha <= 0) particles.splice(i, 1);
-        }
+        if (simTime > 3.5) hookEl.style.opacity = '0.3';
+        if (simTime >= 26) hookEl.style.opacity = '0';
+        if (state === 'running' && gathered === n) { state = 'payoff'; showBanner('MERRY CHRISTMAS'); }
       }
 
-      // Vẽ ký hiệu nốt nhạc thật (đầu nốt elip nghiêng + đuôi + lá cờ cong)
-      function drawMusicalNote(n) {
-        const x = n.x;
-        const y = n.y + n.bounceOffset;
-        const baseColor = n.isPurple ? '#c084fc' : '#38bdf8';
-        const alpha = n.hit ? (0.45 + n.glow * 0.55) : 0.72;
-
-        ctx.save();
-        ctx.globalAlpha = state === 'payoff' ? Math.max(0.15, 1 - outroTimer / 3.5) : 1;
-
-        // Vùng sáng tỏa nhẹ khi nốt được chạm
-        if (n.glow > 0.02) {
-          ctx.shadowColor = baseColor;
-          ctx.shadowBlur = 22 * n.glow;
-        } else {
-          ctx.shadowColor = baseColor;
-          ctx.shadowBlur = 6;
-        }
-
-        // Đầu nốt nhạc (elip nghiêng -0.35 rad)
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(-0.35);
-        ctx.fillStyle = n.hit ? '#e0f2fe' : `rgba(${n.isPurple ? '192,132,252' : '56,189,248'}, ${alpha})`;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 10.5, 7.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Thân đuôi nốt & lá cờ (nếu là móc đơn ♪ hoặc móc kép ♫)
-        ctx.strokeStyle = n.hit ? '#e0f2fe' : baseColor;
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(x + 9, y - 2);
-        ctx.lineTo(x + 9, y - 34);
-        if (n.symbol === '♪' || n.symbol === '♫') {
-          ctx.quadraticCurveTo(x + 21, y - 27, x + 17, y - 16);
-        }
-        ctx.stroke();
-
-        if (n.symbol === '♫') {
-          ctx.beginPath();
-          ctx.moveTo(x + 9, y - 27);
-          ctx.quadraticCurveTo(x + 19, y - 21, x + 16, y - 12);
-          ctx.stroke();
-        }
-
-        // Tên nốt nhạc nhỏ bên dưới đầu nốt
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = n.hit ? '#e0f2fe' : 'rgba(224, 242, 254, 0.45)';
-        ctx.font = '600 9px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(n.label, x, y + 19);
-
-        ctx.restore();
-      }
-
+      // ==========================================
+      // 6. VẼ: HẠT BAY + CÁC LỚP BỘ PHẬN ĐANG CỬ ĐỘNG
+      // ==========================================
+      const C5 = [276, 410], MOON = [322, 140];
       function draw() {
         ctx.fillStyle = '#07090f';
         ctx.fillRect(0, 0, W, H);
+        const t = simTime, a = clamp01((t - ANIM_START) / 2);
 
-        // Hiệu ứng fade nhẹ ở giây cuối để nối loop mượt với khung đầu
-        const fadeOut = state === 'payoff' ? Math.max(0.25, 1 - (outroTimer / 3.5) * 0.75) : 1;
-
-        ctx.save();
-        ctx.translate(0, -camY);
-
-        // Bụi sao nền (ẩn 1 ngôi sao đổi màu ở Midpoint)
-        for (const s of stars) {
-          if (s.y < camY - 40 || s.y > camY + H + 40) continue;
-          ctx.fillStyle = (s.isSecret && secretStarShown)
-            ? 'rgba(192, 132, 252, 0.9)'
-            : `rgba(224, 242, 254, ${s.a * fadeOut})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, (s.isSecret && secretStarShown) ? 2.4 : s.r, 0, Math.PI * 2);
-          ctx.fill();
+        const gl = clamp01((t - 28) / 5);
+        if (gl > 0) {
+          const gr = ctx.createRadialGradient(195, 380, 0, 195, 380, 260);
+          gr.addColorStop(0, `rgba(251, 191, 36, ${0.12 * gl})`); gr.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
         }
 
-        // 5 dòng kẻ khuông nhạc dọc mờ ảo dẫn đường
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.06 * fadeOut})`;
-        ctx.lineWidth = 1;
-        for (let k = -2; k <= 2; k++) {
-          const sx = W / 2 + k * 42;
-          ctx.beginPath();
-          ctx.moveTo(sx, camY - 50);
-          ctx.lineTo(sx, camY + H + 50);
-          ctx.stroke();
+        drawPart(0);
+
+        // Xe + tuần lộc: rung nhẹ rồi cất cánh bay lên mặt trăng
+        const e = easeInOut((t - TAKEOFF) / (DURATION.target - TAKEOFF));
+        const tx = (MOON[0] - C5[0]) * e, ty = (MOON[1] - C5[1]) * e - 90 * Math.sin(Math.PI * e);
+        const bob = Math.sin(t * 5) * 1.3 * a * (1 - e);
+        withTf(C5[0], C5[1], -0.32 * e + 0.01 * Math.sin(t * 4) * a * (1 - e), tx, ty + bob, 1 - 0.7 * e, () => drawPart(5));
+        if (e > 0 && e < 1 && state !== 'idle') {
+          for (let k = 0; k < 4; k++) trail.push({ x: C5[0] + tx + (rng() - .5) * 26 * (1 - e), y: C5[1] + ty + (rng() - .5) * 20 * (1 - e), life: 1 });
         }
 
-        // Đường nối giai điệu mờ giữa các nốt đã chạm
-        if (nextIdx > 1) {
-          ctx.strokeStyle = `rgba(192, 132, 252, ${0.22 * fadeOut})`;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(notes[0].x, notes[0].y);
-          for (let i = 1; i < Math.min(nextIdx, notes.length); i++) {
-            ctx.lineTo(notes[i].x, notes[i].y);
+        // Người tuyết vẫy tay, ông già Noel vẫy lại, cả hai khẽ nhún
+        const sw1 = 0.03 * Math.sin(t * 2.2) * a, sw2 = 0.014 * Math.sin(t * 1.7 + 1) * a;
+        const fS = wp(SNOW, 0, 500), shS = wp(SNOW, -24, 392), fN = wp(SANTA, 0, 500), shN = wp(SANTA, 36, 376);
+        withTf(fS[0], fS[1], sw1, 0, 0, 1, () => {
+          withTf(shS[0], shS[1], 0.38 * Math.sin(t * 6) * a, 0, 0, 1, () => drawPart(2));
+          drawPart(1);
+        });
+        withTf(fN[0], fN[1], sw2, 0, 0, 1, () => {
+          drawPart(3);
+          withTf(shN[0], shN[1], 0.3 * Math.sin(t * 6.5 + 1) * a, 0, 0, 1, () => drawPart(4));
+        });
+
+        // Hạt đang trôi: vẽ thưa một nửa khi có quá nhiều hạt
+        ctx.globalAlpha = 0.4; ctx.fillStyle = '#38bdf8';
+        const stride = n > 50000 ? 2 : 1;
+        for (let i = 0; i < n; i += stride) if (ST[i] === 0) ctx.fillRect(Math.floor(X[i] * S) / S, Math.floor(Y[i] * S) / S, 1, 1);
+        ctx.globalAlpha = 1;
+        for (const gr of groups) {
+          ctx.fillStyle = gr.c;
+          const arr = gr.idx;
+          for (let k = 0; k < arr.length; k++) { const i = arr[k]; if (ST[i] === 1) ctx.fillRect(X[i] - 0.65, Y[i] - 0.65, 1.3, 1.3); }
+        }
+
+        // Sao nền lấp lánh
+        ctx.fillStyle = '#fff';
+        for (let k = 0; k < spark.length; k++) {
+          const i = spark[k];
+          if (ST[i] !== 2) continue;
+          const shine = Math.sin(t * 3 + k * 1.7);
+          if (shine <= 0) continue;
+          ctx.globalAlpha = shine * 0.65;
+          ctx.beginPath(); ctx.arc(X[i], Y[i], 1.1 * shine, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Tuyết rơi nhẹ sau khi cảnh đã hoàn chỉnh
+        if (a > 0) {
+          ctx.fillStyle = '#f1f5f9';
+          for (let k = 0; k < 60; k++) {
+            const fx = (k * 67 + Math.sin(t * .8 + k) * 12 + 400) % W, fy = (k * 131 + t * (14 + (k % 4) * 6)) % (H - 150) + 60;
+            ctx.globalAlpha = 0.6 * a; ctx.fillRect(fx, fy, 1.6, 1.6);
           }
-          ctx.stroke();
         }
 
-        // Vòng sóng âm lan tỏa
-        for (const rp of ripples) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, rp.alpha);
-          ctx.strokeStyle = rp.color;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+        // Vệt sao vàng phía sau xe khi cất cánh
+        for (let k = trail.length - 1; k >= 0; k--) {
+          const q = trail[k]; q.life -= 0.02;
+          if (q.life <= 0) { trail.splice(k, 1); continue; }
+          ctx.globalAlpha = q.life * 0.9; ctx.fillStyle = k % 2 ? '#fde68a' : '#fff';
+          ctx.fillRect(q.x, q.y, 2, 2);
         }
-
-        // Các nốt nhạc trong tầm nhìn
-        for (const n of notes) {
-          if (n.y < camY - 80 || n.y > camY + H + 80) continue;
-          drawMusicalNote(n);
-        }
-
-        // Motion trail mảnh & dài của quả bóng
-        for (let i = 1; i < ball.trail.length; i++) {
-          const ratio = i / ball.trail.length;
-          ctx.strokeStyle = `rgba(56, 189, 248, ${ratio * 0.42 * fadeOut})`;
-          ctx.lineWidth = Math.max(1.2, BALL_R * 0.85 * ratio);
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(ball.trail[i - 1].x, ball.trail[i - 1].y);
-          ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
-          ctx.stroke();
-        }
-
-        // Quả bóng ánh trăng phát sáng dịu
-        ctx.save();
-        ctx.globalAlpha = fadeOut;
-        ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 16;
-        const grad = ctx.createRadialGradient(
-          ball.x - 2.5, ball.y - 2.5, 1,
-          ball.x, ball.y, BALL_R
-        );
-        grad.addColorStop(0, '#e0f2fe');
-        grad.addColorStop(0.6, '#38bdf8');
-        grad.addColorStop(1, '#0284c7');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // Hạt bụi ánh sáng
-        for (const pt of particles) {
-          ctx.globalAlpha = Math.max(0, pt.alpha);
-          ctx.fillStyle = pt.color;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-          ctx.fill();
+        if (midpointShown) {
+          ctx.globalAlpha = 0.85; ctx.fillStyle = '#c084fc';
+          ctx.beginPath(); ctx.arc(72, 138, 2.2, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        ctx.restore();
       }
 
       function loop(now) {
-        const frameDt = Math.min(0.05, (now - lastFrameTime) / 1000);
-        lastFrameTime = now;
-
+        const frameDt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+        last = now;
         if (state === 'running' || state === 'payoff') {
-          accumulator += frameDt * speedMult;
-          while (accumulator >= FIXED_DT) {
-            stepPhysics(FIXED_DT);
-            if (state === 'running') {
-              simTime += FIXED_DT;
-            } else if (state === 'payoff') {
-              simTime += FIXED_DT;
-              outroTimer += FIXED_DT;
-              if (outroTimer >= 3.2) {
-                state = 'ended';
-                const ok = simTime >= DURATION.min && simTime <= DURATION.max;
-                console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
-                debugState.textContent = ok ? 'OK' : 'OUT OF RANGE';
-                if (!ok) debugBar.classList.add('out-of-range');
-              }
-            }
-            accumulator -= FIXED_DT;
+          acc += frameDt * speed;
+          while (acc >= DT && simTime < DURATION.target) {
+            step(DT);
+            simTime = Math.min(DURATION.target, simTime + DT);
+            acc -= DT;
           }
-          debugTime.textContent = `ELAPSED: ${simTime.toFixed(1)}s / ${DURATION.target.toFixed(1)}s`;
+          scheduleMusic();
+          if (simTime >= DURATION.target - 1e-8) {
+            simTime = DURATION.target; state = 'ended';
+            const ok = simTime >= DURATION.min && simTime <= DURATION.max;
+            console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
+            dbgState.textContent = ok ? 'OK' : 'OUT OF RANGE';
+            if (!ok) dbgBar.classList.add('out-of-range');
+          }
+          countEl.textContent = `${gathered.toLocaleString('en-US')} / ${n.toLocaleString('en-US')} PARTICLES`;
+          progEl.style.width = `${Math.min(100, (simTime / DURATION.target) * 100)}%`;
+          dbgTime.textContent = `ELAPSED: ${simTime.toFixed(1)}s / ${DURATION.target.toFixed(1)}s`;
         }
-
         draw();
-        requestAnimationFrame(loop);
+        if (state !== 'ended') requestAnimationFrame(loop);
       }
 
       btnStart.addEventListener('click', () => {
         initAudio();
+        if (state === 'idle' || state === 'ended') requestAnimationFrame(loop);
         reset();
+        last = performance.now();
+        restartMusic(); scheduleMusic();
         state = 'running';
         btnStart.textContent = 'Restart';
-        debugState.textContent = 'RUNNING';
+        dbgState.textContent = 'RUNNING';
       });
-
       btnSound.addEventListener('click', () => {
-        initAudio();
         soundEnabled = !soundEnabled;
-        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
+        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.62 : 0, audioCtx.currentTime, 0.04);
         btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
       });
-
-      speedBtns.forEach((b) => {
+      document.querySelectorAll('.sp').forEach((b) => {
         b.addEventListener('click', () => {
-          speedMult = parseFloat(b.dataset.speed);
-          speedBtns.forEach((x) => x.classList.toggle('active', x === b));
+          speed = parseFloat(b.dataset.s);
+          document.querySelectorAll('.sp').forEach((x) => x.classList.toggle('active', x === b));
         });
       });
 
       reset();
-      requestAnimationFrame(loop);
+      draw();
     })();
   </script>
 </body>
