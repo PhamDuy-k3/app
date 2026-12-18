@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Will It Fill the Glass Box? | Dark Luxury Simulation</title>
+  <title>Misty Pentatonic — 03_Music_Bounce</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -37,52 +37,39 @@
     #hud {
       position: absolute;
       top: 24px;
-      left: 0;
-      right: 0;
+      left: 18px;
+      right: 18px;
       text-align: center;
       pointer-events: none;
       z-index: 5;
-      padding: 0 18px;
     }
     .hook {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.2em;
       color: #e0f2fe;
       text-transform: uppercase;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
-      margin-bottom: 8px;
-      transition: opacity 0.6s ease;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      margin-bottom: 6px;
+      transition: opacity 0.8s ease;
     }
-    .counter-row {
-      display: flex;
-      justify-content: center;
-      align-items: baseline;
-      gap: 8px;
-    }
-    #count {
-      font-size: 46px;
-      font-weight: 800;
-      line-height: 1;
+    .sub-hud {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: rgba(224, 242, 254, 0.65);
+      text-transform: uppercase;
       font-variant-numeric: tabular-nums;
-      color: #38bdf8;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.38);
     }
-    #target {
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      color: rgba(224, 242, 254, 0.42);
-    }
-    .pressure-wrap {
-      width: 168px;
-      height: 3px;
-      background: rgba(224, 242, 254, 0.1);
+    .sub-hud strong { color: #38bdf8; font-weight: 600; }
+    .bar-wrap {
+      width: 150px;
+      height: 2px;
+      background: rgba(224, 242, 254, 0.12);
       border-radius: 99px;
-      margin: 10px auto 0;
+      margin: 9px auto 0;
       overflow: hidden;
     }
-    #pressure-bar {
+    #progress-bar {
       width: 0%;
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #c084fc);
@@ -100,7 +87,7 @@
       text-transform: uppercase;
       color: #c084fc;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.5s ease;
       text-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
     }
     .controls {
@@ -178,12 +165,11 @@
   <!-- KHUNG 9:16 SẠCH SẼ (CHỈ HUD TỐI GIẢN) -->
   <div id="stage">
     <div id="hud">
-      <div id="hook-text" class="hook">WILL IT FILL THE GLASS BOX?</div>
-      <div class="counter-row">
-        <span id="count">0%</span>
-        <span id="target">• 1 BALL</span>
+      <div id="hook-text" class="hook">HEADPHONES ON</div>
+      <div class="sub-hud">
+        ORIGINAL BALLAD &nbsp;•&nbsp; NOTES <strong id="hud-notes">0/40</strong>
       </div>
-      <div class="pressure-wrap"><div id="pressure-bar"></div></div>
+      <div class="bar-wrap"><div id="progress-bar"></div></div>
     </div>
     <canvas id="canvas"></canvas>
     <div id="banner"></div>
@@ -201,7 +187,7 @@
       </div>
     </div>
     <div id="debug-bar" class="debug-bar">
-      <span id="debug-time">ELAPSED: 0.0s / 45.0s</span>
+      <span id="debug-time">ELAPSED: 0.0s / 48.0s</span>
       <span id="debug-state">IDLE</span>
     </div>
   </div>
@@ -211,8 +197,8 @@
       // ==========================================
       // 1. CẤU HÌNH THỜI LƯỢNG & PRNG CÓ SEED
       // ==========================================
-      const DURATION = { min: 30, target: 45, max: 60 }; // giây, ở tốc độ 1x
-      let SEED = 20261207;
+      const DURATION = { min: 30, target: 48, max: 60 }; // Hạng B: 40-50s ở 1x
+      let SEED = 20261208;
 
       function mulberry32(a) {
         return function () {
@@ -225,17 +211,74 @@
       let rng = mulberry32(SEED);
 
       // ==========================================
-      // 2. WEB AUDIO API (KALIMBA / MARIMBA + REVERB)
+      // 2. GIAI ĐIỆU TỰ SÁNG TÁC: NGŨ CUNG BALLAD TRẦM (A MINOR PENTATONIC)
+      // ==========================================
+      const FREQ = {
+        E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00,
+        A3: 220.00, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392.00,
+        A4: 440.00, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99
+      };
+
+      // Tự sáng tác theo vòng hòa âm Ballad Á Đông (Am - F - C - G - Em - Am)
+      // [tên nốt, tần số giai điệu, độ dài nhịp (giây), tần số bè bass (nếu có), loại nốt]
+     const SCORE = [
+  // ---- VERSE: mộc mạc, tự sự mang âm hưởng ngũ cung buồn (Am - F - C - G) ----
+  ['E4', FREQ.E4, 1.20, FREQ.A2, '♪'],
+  ['G4', FREQ.G4, 1.20, null,    '♪'],
+  ['A4', FREQ.A4, 1.50, null,    '♩'],
+  ['G4', FREQ.G4, 0.90, null,    '♪'],
+  ['E4', FREQ.E4, 1.80, FREQ.F2, '♩'],
+  ['D4', FREQ.D4, 1.20, null,    '♪'],
+  ['C4', FREQ.C4, 1.20, null,    '♪'],
+  ['D4', FREQ.D4, 1.50, FREQ.C3, '♩'],
+  ['E4', FREQ.E4, 1.20, null,    '♪'],
+  ['G4', FREQ.G4, 1.20, null,    '♪'],
+  ['D4', FREQ.D4, 1.80, FREQ.G2, '♩'],
+  ['C4', FREQ.C4, 1.20, null,    '♪'],
+  ['A3', FREQ.A3, 2.10, FREQ.A2, '♩'],   // ngắt nghỉ cuối câu
+
+  // ---- PRE-CHORUS: dâng cảm xúc, nối lên điệp khúc (F - G) ----
+  ['C4', FREQ.C4, 1.20, FREQ.F2, '♪'],
+  ['D4', FREQ.D4, 1.20, null,    '♪'],
+  ['E4', FREQ.E4, 1.50, null,    '♩'],
+  ['G4', FREQ.G4, 1.20, null,    '♪'],
+  ['A4', FREQ.A4, 1.50, FREQ.G2, '♩'],
+  ['B4', FREQ.B4, 1.80, null,    '♩'],
+
+  // ---- ĐIỆP KHÚC 1: giai điệu cao trào, luyến láy đặc trưng ----
+  ['E5', FREQ.E5, 1.50, FREQ.A2, '♩'],
+  ['D5', FREQ.D5, 0.90, null,    '♪'],
+  ['E5', FREQ.E5, 1.20, null,    '♪'],
+  ['C5', FREQ.C5, 1.80, FREQ.F2, '♩'],
+  ['A4', FREQ.A4, 1.20, null,    '♪'],
+  ['C5', FREQ.C5, 1.20, null,    '♪'],
+  ['D5', FREQ.D5, 1.50, FREQ.C3, '♩'],
+  ['E5', FREQ.E5, 1.20, null,    '♪'],
+  ['G5', FREQ.G5, 2.10, FREQ.G2, '♩'],   // điểm nhấn vút cao
+
+  // ---- ĐIỆP KHÚC 2: đi xuống lắng đọng hơn ----
+  ['E5', FREQ.E5, 1.50, FREQ.A2, '♩'],
+  ['D5', FREQ.D5, 0.90, null,    '♪'],
+  ['C5', FREQ.C5, 1.20, null,    '♪'],
+  ['A4', FREQ.A4, 1.80, FREQ.F2, '♩'],
+  ['G4', FREQ.G4, 1.20, null,    '♪'],
+  ['E4', FREQ.E4, 1.20, FREQ.G2, '♪'],
+  ['D4', FREQ.D4, 1.50, null,    '♩'],
+  ['E4', FREQ.E4, 2.10, null,    '♩'],
+
+  // ---- KẾT: nốt trầm ngân dài lắng lại ----
+  ['A3', FREQ.A3, 2.40, FREQ.A2, '♩']
+];
+
+
+      // ==========================================
+      // 3. WEB AUDIO API (ELECTRIC PIANO TRẦM + REVERB)
       // ==========================================
       let audioCtx = null;
       let masterGain = null;
       let reverbNode = null;
       let soundEnabled = true;
-      let lastBounceAt = 0;
-      let lastSliceAt = 0;
-
-      // C minor pentatonic trầm ấm
-      const SCALE = [130.81, 155.56, 174.61, 196.00, 233.08, 261.63, 311.13, 349.23, 392.00, 466.16, 523.25];
+      let lastNoteAt = 0;
 
       function initAudio() {
         if (!audioCtx) {
@@ -244,117 +287,101 @@
 
           const comp = audioCtx.createDynamicsCompressor();
           comp.threshold.value = -16;
-          comp.ratio.value = 6;
+          comp.ratio.value = 5;
           comp.connect(audioCtx.destination);
 
           masterGain = audioCtx.createGain();
-          masterGain.gain.value = soundEnabled ? 0.62 : 0;
+          masterGain.gain.value = soundEnabled ? 0.65 : 0;
           masterGain.connect(comp);
 
+          // Reverb sâu 4.2s tạo không gian đêm trăng
           const sr = audioCtx.sampleRate;
-          const len = Math.floor(sr * 3.6);
+          const len = Math.floor(sr * 4.2);
           const ir = audioCtx.createBuffer(2, len, sr);
           for (let ch = 0; ch < 2; ch++) {
             const d = ir.getChannelData(ch);
             for (let i = 0; i < len; i++) {
-              d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 3.0);
+              d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 2.8);
             }
           }
           reverbNode = audioCtx.createConvolver();
           reverbNode.buffer = ir;
 
           const wet = audioCtx.createGain();
-          wet.gain.value = 0.4;
+          wet.gain.value = 0.52;
           reverbNode.connect(wet);
           wet.connect(masterGain);
         }
         if (audioCtx.state === 'suspended') audioCtx.resume();
       }
 
-      function playKalimba(idx, vol, dur, sendReverb = true) {
+      function playPianoNote(freq, bassFreq) {
         if (!audioCtx || !soundEnabled) return;
         const now = audioCtx.currentTime;
-        const freq = SCALE[Math.max(0, Math.min(SCALE.length - 1, idx))];
+        if (now - lastNoteAt < 0.08) return;
+        lastNoteAt = now;
 
-        const osc = audioCtx.createOscillator();
-        const over = audioCtx.createOscillator();
-        const env = audioCtx.createGain();
-        const overEnv = audioCtx.createGain();
+        const playVoice = (f, vol, dur, type = 'sine') => {
+          const osc = audioCtx.createOscillator();
+          const over = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          const overEnv = audioCtx.createGain();
 
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        over.type = 'triangle';
-        over.frequency.setValueAtTime(freq * 2, now);
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now);
+          over.type = 'triangle';
+          over.frequency.setValueAtTime(f * 2, now);
 
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(vol, now + 0.007);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(vol, now + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-        overEnv.gain.setValueAtTime(0.0001, now);
-        overEnv.gain.linearRampToValueAtTime(vol * 0.2, now + 0.004);
-        overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          overEnv.gain.setValueAtTime(0.0001, now);
+          overEnv.gain.linearRampToValueAtTime(vol * 0.16, now + 0.01);
+          overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
 
-        osc.connect(env);
-        over.connect(overEnv);
-        overEnv.connect(env);
-        env.connect(masterGain);
-        if (sendReverb) env.connect(reverbNode);
+          osc.connect(env);
+          over.connect(overEnv);
+          overEnv.connect(env);
+          env.connect(masterGain);
+          env.connect(reverbNode);
 
-        osc.start(now);
-        over.start(now);
-        osc.stop(now + dur + 0.05);
-        over.stop(now + 0.15);
+          osc.start(now);
+          over.start(now);
+          osc.stop(now + dur + 0.08);
+          over.stop(now + 0.3);
+        };
+
+        playVoice(freq, 0.18, 2.2, 'sine');
+        if (bassFreq) playVoice(bassFreq, 0.11, 3.2, 'sine');
       }
 
-      function playBounce(progress) {
-        if (!audioCtx || !soundEnabled || shattered) return;
-        const now = audioCtx.currentTime;
-        if (now - lastBounceAt < 0.09) return;
-        lastBounceAt = now;
-        const idx = Math.floor(progress * 5);
-        playKalimba(idx, 0.055, 0.45, false);
-      }
-
-      function playSlice(progress, mult) {
-        if (!audioCtx || !soundEnabled || shattered) return;
-        const now = audioCtx.currentTime;
-        if (now - lastSliceAt < 0.06) return;
-        lastSliceAt = now;
-        const idx = Math.min(SCALE.length - 1, Math.floor(progress * 7) + (mult - 2));
-        playKalimba(idx, Math.max(0.08, 0.16 - progress * 0.05), 0.85, true);
-      }
-
-      function playGlassCrack() {
-        if (!audioCtx || !soundEnabled) return;
-        playKalimba(SCALE.length - 1, 0.12, 1.2, true);
-      }
-
-      function playShatterChord() {
+      function playFinaleChord() {
         if (!audioCtx || !soundEnabled) return;
         const now = audioCtx.currentTime;
-        // Hợp âm Cm9 trầm ấm ngân dài khi kính vỡ
-        const chord = [130.81, 196.00, 233.08, 293.66, 311.13, 392.00];
+        // Hợp âm Am9 trầm lắng ngân dài
+        const chord = [FREQ.A2, FREQ.E3, FREQ.B3, FREQ.C4, FREQ.E4, FREQ.A4];
         chord.forEach((f, i) => {
           const osc = audioCtx.createOscillator();
           const env = audioCtx.createGain();
           osc.type = i < 2 ? 'sine' : 'triangle';
           osc.frequency.setValueAtTime(f, now);
 
-          const peak = i < 2 ? 0.14 : 0.055;
+          const peak = i < 2 ? 0.14 : 0.05;
           env.gain.setValueAtTime(0.0001, now);
-          env.gain.linearRampToValueAtTime(peak, now + 0.06 + i * 0.025);
-          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.0);
+          env.gain.linearRampToValueAtTime(peak, now + 0.12 + i * 0.04);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.8);
 
           osc.connect(env);
           env.connect(masterGain);
           env.connect(reverbNode);
           osc.start(now);
-          osc.stop(now + 4.1);
+          osc.stop(now + 4.9);
         });
       }
 
       // ==========================================
-      // 3. CANVAS 9:16 RETINA (390x693)
+      // 4. CANVAS 9:16 RETINA & HỆ TỌA ĐỘ NỐT NHẠC
       // ==========================================
       const canvas = document.getElementById('canvas');
       const ctx = canvas.getContext('2d');
@@ -365,9 +392,8 @@
       ctx.scale(dpr, dpr);
 
       const hookText = document.getElementById('hook-text');
-      const countEl = document.getElementById('count');
-      const targetEl = document.getElementById('target');
-      const pressureBar = document.getElementById('pressure-bar');
+      const hudNotes = document.getElementById('hud-notes');
+      const progressBar = document.getElementById('progress-bar');
       const bannerEl = document.getElementById('banner');
       const btnStart = document.getElementById('btn-start');
       const btnSound = document.getElementById('btn-sound');
@@ -376,47 +402,27 @@
       const debugTime = document.getElementById('debug-time');
       const debugState = document.getElementById('debug-state');
 
-      const box = { x: 45, y: 175, w: 300, h: 410 };
-      const centerX = box.x + box.w / 2;
-      const centerY = box.y + box.h / 2;
-      const PIVOT_X = centerX;
-      const PIVOT_Y = box.y;
-      const ROPE_LEN = 205;
-      const BALL_R = 8.5; // Kích thước bóng cố định từ đầu đến cuối
-      const USABLE_AREA = box.w * box.h - Math.PI * 36 * 36;
-      const FULL_CAPACITY = Math.floor((USABLE_AREA * 0.76) / (Math.PI * BALL_R * BALL_R));
+      const GRAVITY = 420;
+      const BALL_R = 8.5;
       const FIXED_DT = 1 / 60;
 
-      const saw = {
-        x: PIVOT_X,
-        y: PIVOT_Y + ROPE_LEN,
-        radius: 32,
-        teeth: 16,
-        toothDepth: 10,
-        angle: 0,
-        speed: 5.5,
-        glow: 0,
-        multiplier: 2
-      };
-
-      let balls = [];
-      let shards = [];
-      let cracks = [];
-      let sparks = [];
       let state = 'idle'; // 'idle' | 'running' | 'payoff' | 'ended'
-      let shattered = false;
       let speedMult = 1;
       let simTime = 0;
       let outroTimer = 0;
       let accumulator = 0;
       let lastFrameTime = performance.now();
-      let shake = 0;
-      let crackTier = 0;
-      let pendPhase = 0;
-      let firstCutShown = false;
+
+      let notes = [];
+      let ball = { x: 0, y: 0, vx: 0, vy: 0, trail: [] };
+      let ripples = [];
+      let particles = [];
+      let stars = [];
+      let camY = 0;
+      let nextIdx = 0;
       let midpointShown = false;
       let nearMissShown = false;
-      let finaleActive = false;
+      let secretStarShown = false;
 
       function easeInOut(t) {
         t = Math.max(0, Math.min(1, t));
@@ -428,466 +434,254 @@
         bannerEl.style.opacity = '1';
       }
 
-      function createBall(x, y, vx, vy, r, isPurple, cooldown = 0.3) {
-        return {
-          x, y, vx, vy, r,
-          isPurple,
-          cooldown,
-          trail: []
-        };
-      }
+      function buildStage() {
+        notes = [];
+        let t = 0.85; // Giây 0.85 chạm nốt đầu tiên
+        let y = 260;
 
-      function clampBallToBox(b) {
-        if (b.x - b.r < box.x) {
-          b.x = box.x + b.r;
-          if (b.vx < 0) b.vx = -b.vx * 0.94;
-        }
-        if (b.x + b.r > box.x + box.w) {
-          b.x = box.x + box.w - b.r;
-          if (b.vx > 0) b.vx = -b.vx * 0.94;
-        }
-        if (b.y - b.r < box.y) {
-          b.y = box.y + b.r;
-          if (b.vy < 0) b.vy = -b.vy * 0.94;
-        }
-        if (b.y + b.r > box.y + box.h) {
-          b.y = box.y + box.h - b.r;
-          if (b.vy > 0) b.vy = -b.vy * 0.94;
-        }
-      }
+        for (let i = 0; i < SCORE.length; i++) {
+          const [label, freq, dur, bass, symbol] = SCORE[i];
+          // Bố trí nốt nhạc uốn lượn nhẹ từ trái qua phải như dòng suối âm thanh
+          const wave = Math.sin(i * 0.72) * 108 + Math.cos(i * 0.31) * 26;
+          const x = W / 2 + wave;
+          const isPurple = i >= Math.floor(SCORE.length * 0.5);
 
-      function addCrack(severity) {
-        const side = Math.floor(rng() * 4);
-        let sx, sy, angle;
-        if (side === 0) { sx = box.x + rng() * box.w; sy = box.y; angle = Math.PI * 0.5 + (rng() - 0.5); }
-        else if (side === 1) { sx = box.x + box.w; sy = box.y + rng() * box.h; angle = Math.PI + (rng() - 0.5); }
-        else if (side === 2) { sx = box.x + rng() * box.w; sy = box.y + box.h; angle = -Math.PI * 0.5 + (rng() - 0.5); }
-        else { sx = box.x; sy = box.y + rng() * box.h; angle = (rng() - 0.5); }
-
-        const pts = [{ x: sx, y: sy }];
-        let cx = sx, cy = sy;
-        const steps = 4 + Math.floor(severity * 6);
-        for (let i = 0; i < steps; i++) {
-          const len = 12 + rng() * 22;
-          angle += (rng() - 0.5) * 0.9;
-          cx = Math.max(box.x, Math.min(box.x + box.w, cx + Math.cos(angle) * len));
-          cy = Math.max(box.y, Math.min(box.y + box.h, cy + Math.sin(angle) * len));
-          pts.push({ x: cx, y: cy });
-        }
-        cracks.push(pts);
-      }
-
-      function spawnSparks(x, y, isPurple) {
-        for (let i = 0; i < 4; i++) {
-          if (sparks.length > 180) sparks.shift();
-          const a = rng() * Math.PI * 2;
-          const spd = 70 + rng() * 150;
-          sparks.push({
-            x, y,
-            vx: Math.cos(a) * spd,
-            vy: Math.sin(a) * spd,
-            life: 0.25 + rng() * 0.15,
-            maxLife: 0.4,
-            color: isPurple ? '#c084fc' : '#38bdf8'
+          notes.push({
+            id: i,
+            label,
+            freq,
+            bass,
+            symbol,
+            t,
+            x,
+            y,
+            isPurple,
+            hit: false,
+            glow: 0,
+            bounceOffset: 0
           });
+
+          t += dur;
+          y += 58 + dur * 24;
         }
+
+        // Bụi sao nền tĩnh lặng (có 1 ngôi sao ẩn đổi màu tím ở giữa bài để xem lại tìm)
+        stars = Array.from({ length: 42 }, (_, idx) => ({
+          x: rng() * W,
+          y: rng() * (y + 300),
+          r: 0.7 + rng() * 1.3,
+          a: 0.12 + rng() * 0.28,
+          isSecret: idx === 17
+        }));
       }
 
-      function checkCracks() {
-        const fill = balls.length / FULL_CAPACITY;
-        if (fill >= 0.25 && crackTier < 1) { crackTier = 1; addCrack(0.35); playGlassCrack(); }
-        if (fill >= 0.50 && crackTier < 2) { crackTier = 2; addCrack(0.5); addCrack(0.5); playGlassCrack(); }
-        if (fill >= 0.75 && crackTier < 3) { crackTier = 3; addCrack(0.75); addCrack(0.75); playGlassCrack(); }
-        if (fill >= 0.90 && crackTier < 4) { crackTier = 4; for (let i = 0; i < 3; i++) addCrack(0.9); playGlassCrack(); }
-      }
-
-      function shatterBox() {
-        shattered = true;
-        state = 'payoff';
-        shake = 14;
-        playShatterChord();
-        showBanner('100% FILLED • GLASS SHATTERED');
-
-        const perEdge = 14;
-        for (let i = 0; i < perEdge * 4; i++) {
-          let px, py;
-          const t = (i % perEdge) / perEdge;
-          if (i < perEdge) { px = box.x + t * box.w; py = box.y; }
-          else if (i < perEdge * 2) { px = box.x + box.w; py = box.y + t * box.h; }
-          else if (i < perEdge * 3) { px = box.x + box.w - t * box.w; py = box.y + box.h; }
-          else { px = box.x; py = box.y + box.h - t * box.h; }
-
-          const dx = px - centerX;
-          const dy = py - centerY;
-          const len = Math.hypot(dx, dy) || 1;
-          const spd = 160 + rng() * 340;
-          shards.push({
-            x: px, y: py,
-            vx: (dx / len) * spd + (rng() - 0.5) * 110,
-            vy: (dy / len) * spd - rng() * 140,
-            rot: rng() * Math.PI * 2,
-            vrot: (rng() - 0.5) * 10,
-            size: 8 + rng() * 14,
-            alpha: 0.9
-          });
-        }
-
-        for (const b of balls) {
-          const dx = b.x - centerX;
-          const dy = b.y - centerY;
-          const len = Math.hypot(dx, dy) || 1;
-          const spd = 200 + rng() * 420;
-          b.vx = (dx / len) * spd + (rng() - 0.5) * 140;
-          b.vy = (dy / len) * spd - 90 + (rng() - 0.5) * 140;
-        }
+      function computeLaunch(fromIdx) {
+        const cur = notes[fromIdx];
+        const nxt = notes[fromIdx + 1];
+        if (!nxt) return;
+        const dt = nxt.t - cur.t;
+        const startX = cur.x;
+        const startY = cur.y - BALL_R - 2;
+        const endX = nxt.x;
+        const endY = nxt.y - BALL_R - 2;
+        ball.x = startX;
+        ball.y = startY;
+        ball.vx = (endX - startX) / dt;
+        ball.vy = (endY - startY - 0.5 * GRAVITY * dt * dt) / dt;
       }
 
       function reset() {
         rng = mulberry32(SEED);
-        const a0 = 1.0;
-        balls = [createBall(box.x + 32, box.y + 36, Math.cos(a0) * 125, Math.sin(a0) * 125, BALL_R, false, 0)];
-        shards = [];
-        cracks = [];
-        sparks = [];
-        shattered = false;
+        buildStage();
+        ripples = [];
+        particles = [];
         simTime = 0;
         outroTimer = 0;
         accumulator = 0;
-        crackTier = 0;
-        shake = 0;
-        pendPhase = 0;
-        firstCutShown = false;
+        nextIdx = 0;
         midpointShown = false;
         nearMissShown = false;
-        finaleActive = false;
+        secretStarShown = false;
 
-        saw.x = PIVOT_X;
-        saw.y = PIVOT_Y + ROPE_LEN;
-        saw.angle = 0;
-        saw.glow = 0;
-        saw.multiplier = 2;
+        // Quả bóng bắt đầu rơi nhẹ từ trên xuống để chạm nốt đầu tiên ở giây 0.85
+        const first = notes[0];
+        const t0 = first.t;
+        ball.x = first.x - 42;
+        ball.y = (first.y - BALL_R - 2) - 0.5 * GRAVITY * t0 * t0 - 110 * t0;
+        ball.vx = 42 / t0;
+        ball.vy = 110;
+        ball.trail = [];
 
+        camY = first.y - H * 0.48;
         hookText.style.opacity = '1';
         bannerEl.style.opacity = '0';
-        countEl.textContent = '0%';
-        targetEl.textContent = '• 1 BALL';
-        pressureBar.style.width = '0%';
+        hudNotes.textContent = `0/${notes.length}`;
+        progressBar.style.width = '0%';
         debugBar.classList.remove('out-of-range');
         debugTime.textContent = `ELAPSED: 0.0s / ${DURATION.target.toFixed(1)}s`;
         debugState.textContent = 'IDLE';
       }
 
-      function stepPhysics(dt) {
-        const p = easeInOut(simTime / DURATION.target);
-        const pressure = shattered ? 1 : Math.min(1, balls.length / FULL_CAPACITY);
-
-        // Pacing Controller: Midpoint re-hook, Near-miss (78-90%), Anti-early-finish & Finale Mode
-        let timeScale = 1.0;
-        if (!shattered && simTime >= DURATION.max - 8) {
-          if (!finaleActive) {
-            finaleActive = true;
-            showBanner('FINALE SURGE');
-          }
-          timeScale = 1.45;
-        } else if (!shattered && pressure >= 0.88 && balls.length < FULL_CAPACITY) {
-          if (!nearMissShown) {
-            nearMissShown = true;
-            showBanner('NEAR BREAK • 90% FULL');
-          }
-          timeScale = 0.55; // Slow-mo dịu trước khoảnh khắc đầy hộp
+      function spawnHitFX(x, y, isPurple) {
+        const col = isPurple ? '#c084fc' : '#38bdf8';
+        ripples.push({ x, y, r: 10, alpha: 0.75, color: col });
+        for (let i = 0; i < 8; i++) {
+          if (particles.length > 180) particles.shift();
+          const a = -Math.PI + rng() * Math.PI;
+          const spd = 28 + rng() * 56;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            r: 1.1 + rng() * 1.4,
+            alpha: 0.8,
+            decay: 0.7 + rng() * 0.5,
+            color: col
+          });
         }
-
-        const effDt = dt * timeScale;
-
-        if (!shattered && simTime > 3.2) hookText.style.opacity = '0.32';
-
-        // Cập nhật hệ số nhân (×2 -> ×3 -> ×4 -> ×5) theo độ đầy của hộp
-        if (!shattered) {
-          if (balls.length >= 2 && !firstCutShown) {
-            firstCutShown = true;
-            showBanner('FIRST CUT • ×2 ACTIVE');
-          }
-          if (simTime >= DURATION.target * 0.5 && !midpointShown) {
-            midpointShown = true;
-            showBanner('HALFWAY • SAW OVERDRIVE');
-          }
-          if (finaleActive || pressure >= 0.78) saw.multiplier = 5;
-          else if (pressure >= 0.52) saw.multiplier = 4;
-          else if (pressure >= 0.25) saw.multiplier = 3;
-          else saw.multiplier = 2;
-        }
-
-        // Con lắc dây treo lắc và xoay đều đặn từ đầu đến cuối
-        pendPhase += 1.35 * effDt;
-        const pendAngle = Math.sin(pendPhase) * 1.02;
-        saw.x = PIVOT_X + Math.sin(pendAngle) * ROPE_LEN;
-        saw.y = PIVOT_Y + Math.cos(pendAngle) * ROPE_LEN;
-        saw.speed = 1.8;
-        saw.angle += saw.speed * effDt;
-        saw.glow = Math.max(0, saw.glow - effDt * 3.2);
-
-        if (!shattered && balls.length >= FULL_CAPACITY) {
-          // Anti-early-finish: giữ nhẹ nếu chưa chạm DURATION.min
-          if (simTime >= DURATION.min) {
-            shatterBox();
-          }
-        }
-
-        if (!shattered && pressure > 0.65) {
-          shake = Math.max(shake, (pressure - 0.65) * 4);
-        }
-
-        const newlyBorn = [];
-        const sawActive = !shattered && balls.length < FULL_CAPACITY;
-        const outerSawR = saw.radius + saw.toothDepth * 0.75;
-
-        // Tốc độ êm ái, giữ nguyên bán kính BALL_R từ đầu đến cuối
-        const minSpeed = 105 + p * 85;
-        const cooldownBase = 0.35;
-
-        for (const b of balls) {
-          if (b.cooldown > 0) b.cooldown -= effDt;
-
-          // Lực hút nhẹ hướng về cưa (chỉ kích hoạt sau khi quả đầu tiên bị cắt)
-          if (sawActive && balls.length > 1) {
-            const toX = saw.x - b.x;
-            const toY = saw.y - b.y;
-            const d = Math.hypot(toX, toY) || 1;
-            const pull = (12 + p * 32) * (finaleActive ? 1.8 : 1);
-            b.vx += (toX / d) * pull * effDt;
-            b.vy += (toY / d) * pull * effDt;
-          }
-
-          const spd = Math.hypot(b.vx, b.vy);
-          if (!shattered && spd < minSpeed) {
-            const factor = minSpeed / (spd || 1);
-            b.vx *= factor;
-            b.vy *= factor;
-          }
-
-          b.x += b.vx * effDt;
-          b.y += b.vy * effDt;
-
-          // Lưu vệt chuyển động (motion trail) mảnh
-          b.trail.push({ x: b.x, y: b.y });
-          if (b.trail.length > 8) b.trail.shift();
-
-          if (sawActive) {
-            const dx = b.x - saw.x;
-            const dy = b.y - saw.y;
-            const dist = Math.hypot(dx, dy) || 0.001;
-            const hitDist = outerSawR + b.r;
-
-            if (dist < hitDist) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              const tx = -ny;
-              const ty = nx;
-
-              // Anti-early-finish: giữ lại một nhịp nhỏ nếu sắp đầy hộp trước DURATION.min
-              const capNow = simTime < DURATION.min - 2 ? FULL_CAPACITY - 4 : FULL_CAPACITY;
-
-              if (b.cooldown <= 0 && (balls.length + newlyBorn.length) < capNow) {
-                b.cooldown = cooldownBase;
-                saw.glow = 1;
-
-                const ejectSpd = 125 + p * 60;
-                b.x = saw.x + nx * (hitDist + 2);
-                b.y = saw.y + ny * (hitDist + 2);
-                b.vx = nx * ejectSpd + tx * 30;
-                b.vy = ny * ejectSpd + ty * 30;
-
-                const spawnCount = Math.min(saw.multiplier - 1, capNow - (balls.length + newlyBorn.length));
-                for (let s = 0; s < spawnCount; s++) {
-                  const spread = (rng() - 0.5) * 1.5;
-                  const a = Math.atan2(ny, nx) + spread;
-                  const newSpd = ejectSpd + (rng() - 0.5) * 35;
-                  const isPurple = rng() < 0.35;
-                  newlyBorn.push(
-                    createBall(
-                      saw.x + Math.cos(a) * (hitDist + 3),
-                      saw.y + Math.sin(a) * (hitDist + 3),
-                      Math.cos(a) * newSpd,
-                      Math.sin(a) * newSpd,
-                      BALL_R,
-                      isPurple,
-                      cooldownBase
-                    )
-                  );
-                }
-                spawnSparks(saw.x + nx * outerSawR, saw.y + ny * outerSawR, b.isPurple);
-              } else {
-                b.x = saw.x + nx * hitDist;
-                b.y = saw.y + ny * hitDist;
-                b.vx = nx * 120 + tx * 25;
-                b.vy = ny * 120 + ty * 25;
-              }
-            }
-          }
-
-          if (!shattered) {
-            const preX = b.x, preY = b.y;
-            clampBallToBox(b);
-            if ((preX !== b.x || preY !== b.y) && spd > 90) {
-              playBounce(pressure);
-            }
-          }
-        }
-
-        if (newlyBorn.length > 0) {
-          for (const nb of newlyBorn) {
-            if (balls.length < FULL_CAPACITY) balls.push(nb);
-          }
-          const fillPct = Math.min(100, Math.round((balls.length / FULL_CAPACITY) * 100));
-          countEl.textContent = `${fillPct}%`;
-          targetEl.textContent = `• ${balls.length} BALLS`;
-          pressureBar.style.width = `${fillPct}%`;
-          checkCracks();
-          playSlice(pressure, saw.multiplier);
-          shake = Math.max(shake, Math.min(5, 1.5 + newlyBorn.length * 0.4));
-        }
-
-        // Va chạm đàn hồi giữa các quả bóng (spatial grid)
-        if (!shattered && balls.length > 1) {
-          const cellSize = BALL_R * 2.25;
-          const solverIterations = pressure > 0.7 ? 2 : 1;
-          for (let iter = 0; iter < solverIterations; iter++) {
-            const grid = new Map();
-            for (let i = 0; i < balls.length; i++) {
-              const b = balls[i];
-              const gx = Math.floor(b.x / cellSize);
-              const gy = Math.floor(b.y / cellSize);
-              const key = ((gx + 500) << 12) ^ (gy + 500);
-              let arr = grid.get(key);
-              if (!arr) { arr = []; grid.set(key, arr); }
-              arr.push(i);
-            }
-
-            for (let i = 0; i < balls.length; i++) {
-              const a = balls[i];
-              const gx = Math.floor(a.x / cellSize);
-              const gy = Math.floor(a.y / cellSize);
-              for (let ox = -1; ox <= 1; ox++) {
-                for (let oy = -1; oy <= 1; oy++) {
-                  const arr = grid.get(((gx + ox + 500) << 12) ^ (gy + oy + 500));
-                  if (!arr) continue;
-                  for (let k = 0; k < arr.length; k++) {
-                    const j = arr[k];
-                    if (j <= i) continue;
-                    const b = balls[j];
-                    const dx = b.x - a.x;
-                    const dy = b.y - a.y;
-                    const distSq = dx * dx + dy * dy;
-                    const minDist = a.r + b.r;
-                    if (distSq > 0.0001 && distSq < minDist * minDist) {
-                      const dist = Math.sqrt(distSq);
-                      const nx = dx / dist;
-                      const ny = dy / dist;
-                      const overlap = (minDist - dist) * 0.5;
-                      a.x -= nx * overlap;
-                      a.y -= ny * overlap;
-                      b.x += nx * overlap;
-                      b.y += ny * overlap;
-
-                      if (iter === 0) {
-                        const dvx = b.vx - a.vx;
-                        const dvy = b.vy - a.vy;
-                        const relVel = dvx * nx + dvy * ny;
-                        if (relVel < 0) {
-                          const imp = -relVel * 0.88;
-                          a.vx -= nx * imp;
-                          a.vy -= ny * imp;
-                          b.vx += nx * imp;
-                          b.vy += ny * imp;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            for (const b of balls) clampBallToBox(b);
-          }
-        }
-
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          sp.x += sp.vx * effDt;
-          sp.y += sp.vy * effDt;
-          sp.life -= effDt;
-          if (sp.life <= 0) sparks.splice(i, 1);
-        }
-
-        for (const s of shards) {
-          s.vy += 460 * effDt;
-          s.x += s.vx * effDt;
-          s.y += s.vy * effDt;
-          s.rot += s.vrot * effDt;
-          s.alpha = Math.max(0, s.alpha - effDt * 0.42);
-        }
-
-        shake *= Math.pow(0.05, effDt);
       }
 
-      function drawSawBlade() {
-        const accent = saw.multiplier >= 4 ? '#c084fc' : '#38bdf8';
+      function stepPhysics(dt) {
+        if (state === 'running') {
+          // Tích phân trọng lực thật
+          ball.vy += GRAVITY * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
 
-        // Dây treo đồng hồ nối từ đỉnh hộp kính tới tâm bánh răng
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 22) ball.trail.shift();
+
+          if (simTime > 3.5) hookText.style.opacity = '0.28';
+
+          // Kiểm tra chạm nốt nhạc tiếp theo đúng thời điểm vật lý
+          if (nextIdx < notes.length) {
+            const target = notes[nextIdx];
+            if (simTime >= target.t) {
+              target.hit = true;
+              target.glow = 1;
+              target.bounceOffset = 5;
+
+              playPianoNote(target.freq, target.bass);
+              spawnHitFX(target.x, target.y, target.isPurple);
+
+              hudNotes.textContent = `${nextIdx + 1}/${notes.length}`;
+              progressBar.style.width = `${Math.round(((nextIdx + 1) / notes.length) * 100)}%`;
+
+              // Midpoint re-hook (~50%)
+              if (nextIdx === Math.floor(notes.length * 0.5) && !midpointShown) {
+                midpointShown = true;
+                secretStarShown = true;
+                showBanner('HALFWAY • MOONLIGHT SHIFT');
+              }
+
+              // Near-miss / Ritardando (~82%)
+              if (nextIdx === Math.floor(notes.length * 0.82) && !nearMissShown) {
+                nearMissShown = true;
+                showBanner('RITARDANDO • LISTEN CLOSELY');
+              }
+
+              if (nextIdx < notes.length - 1) {
+                computeLaunch(nextIdx);
+                nextIdx++;
+              } else {
+                // Payoff cuối bản nhạc
+                nextIdx++;
+                state = 'payoff';
+                ball.vx = 0;
+                ball.vy = -65;
+                playFinaleChord();
+                showBanner('FINALE • AM9 CHORD');
+              }
+            }
+          }
+        } else if (state === 'payoff') {
+          ball.vy += GRAVITY * 0.25 * dt;
+          ball.x += ball.vx * dt;
+          ball.y += ball.vy * dt;
+          ball.trail.push({ x: ball.x, y: ball.y });
+          if (ball.trail.length > 22) ball.trail.shift();
+        }
+
+        // Camera cuộn êm ái theo quả bóng
+        const targetCamY = ball.y - H * 0.45;
+        camY += (targetCamY - camY) * Math.min(1, dt * 3.8);
+
+        for (const n of notes) {
+          n.glow = Math.max(0, n.glow - dt * 1.1);
+          n.bounceOffset *= Math.pow(0.02, dt);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 42 * dt;
+          rp.alpha -= 0.55 * dt;
+          if (rp.alpha <= 0) ripples.splice(i, 1);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.alpha -= pt.decay * dt;
+          if (pt.alpha <= 0) particles.splice(i, 1);
+        }
+      }
+
+      // Vẽ ký hiệu nốt nhạc thật (đầu nốt elip nghiêng + đuôi + lá cờ cong)
+      function drawMusicalNote(n) {
+        const x = n.x;
+        const y = n.y + n.bounceOffset;
+        const baseColor = n.isPurple ? '#c084fc' : '#38bdf8';
+        const alpha = n.hit ? (0.45 + n.glow * 0.55) : 0.72;
+
         ctx.save();
-        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(PIVOT_X, PIVOT_Y);
-        ctx.lineTo(saw.x, saw.y);
-        ctx.stroke();
+        ctx.globalAlpha = state === 'payoff' ? Math.max(0.15, 1 - outroTimer / 3.5) : 1;
 
-        ctx.fillStyle = accent;
+        // Vùng sáng tỏa nhẹ khi nốt được chạm
+        if (n.glow > 0.02) {
+          ctx.shadowColor = baseColor;
+          ctx.shadowBlur = 22 * n.glow;
+        } else {
+          ctx.shadowColor = baseColor;
+          ctx.shadowBlur = 6;
+        }
+
+        // Đầu nốt nhạc (elip nghiêng -0.35 rad)
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = n.hit ? '#e0f2fe' : `rgba(${n.isPurple ? '192,132,252' : '56,189,248'}, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(PIVOT_X, PIVOT_Y, 3.5, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 10.5, 7.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        ctx.save();
-        ctx.translate(saw.x, saw.y);
-        ctx.rotate(saw.angle);
-
-        const innerR = saw.radius;
-        const outerR = saw.radius + saw.toothDepth;
-        const step = (Math.PI * 2) / saw.teeth;
-
+        // Thân đuôi nốt & lá cờ (nếu là móc đơn ♪ hoặc móc kép ♫)
+        ctx.strokeStyle = n.hit ? '#e0f2fe' : baseColor;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        for (let i = 0; i < saw.teeth; i++) {
-          const a0 = i * step;
-          const a1 = a0 + step * 0.35;
-          const a2 = a0 + step * 0.65;
-          if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-          else ctx.lineTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-          ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
-          ctx.lineTo(Math.cos(a2) * innerR, Math.sin(a2) * innerR);
+        ctx.moveTo(x + 9, y - 2);
+        ctx.lineTo(x + 9, y - 34);
+        if (n.symbol === '♪' || n.symbol === '♫') {
+          ctx.quadraticCurveTo(x + 21, y - 27, x + 17, y - 16);
         }
-        ctx.closePath();
-
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = 12 + saw.glow * 14;
-        ctx.fillStyle = '#111827';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = accent;
         ctx.stroke();
 
+        if (n.symbol === '♫') {
+          ctx.beginPath();
+          ctx.moveTo(x + 9, y - 27);
+          ctx.quadraticCurveTo(x + 19, y - 21, x + 16, y - 12);
+          ctx.stroke();
+        }
+
+        // Tên nốt nhạc nhỏ bên dưới đầu nốt
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#07090f';
-        ctx.beginPath();
-        ctx.arc(0, 0, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = accent;
-        ctx.stroke();
+        ctx.fillStyle = n.hit ? '#e0f2fe' : 'rgba(224, 242, 254, 0.45)';
+        ctx.font = '600 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, x, y + 19);
 
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.arc(0, 0, 3, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
       }
 
@@ -895,104 +689,103 @@
         ctx.fillStyle = '#07090f';
         ctx.fillRect(0, 0, W, H);
 
+        // Hiệu ứng fade nhẹ ở giây cuối để nối loop mượt với khung đầu
+        const fadeOut = state === 'payoff' ? Math.max(0.25, 1 - (outroTimer / 3.5) * 0.75) : 1;
+
         ctx.save();
-        if (shake > 0.2) {
-          ctx.translate((rng() - 0.5) * shake, (rng() - 0.5) * shake);
+        ctx.translate(0, -camY);
+
+        // Bụi sao nền (ẩn 1 ngôi sao đổi màu ở Midpoint)
+        for (const s of stars) {
+          if (s.y < camY - 40 || s.y > camY + H + 40) continue;
+          ctx.fillStyle = (s.isSecret && secretStarShown)
+            ? 'rgba(192, 132, 252, 0.9)'
+            : `rgba(224, 242, 254, ${s.a * fadeOut})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, (s.isSecret && secretStarShown) ? 2.4 : s.r, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        const pressure = shattered ? 1 : Math.min(1, balls.length / FULL_CAPACITY);
-
-        // Vẽ Motion Trail mảnh (gom theo màu để tối ưu 60fps)
-        ctx.lineCap = 'round';
-        for (const b of balls) {
-          if (b.trail.length < 2) continue;
-          ctx.strokeStyle = b.isPurple ? 'rgba(192, 132, 252, 0.22)' : 'rgba(56, 189, 248, 0.22)';
-          ctx.lineWidth = Math.max(1.2, b.r * 0.45);
+        // 5 dòng kẻ khuông nhạc dọc mờ ảo dẫn đường
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.06 * fadeOut})`;
+        ctx.lineWidth = 1;
+        for (let k = -2; k <= 2; k++) {
+          const sx = W / 2 + k * 42;
           ctx.beginPath();
-          ctx.moveTo(b.trail[0].x, b.trail[0].y);
-          for (let i = 1; i < b.trail.length; i++) {
-            ctx.lineTo(b.trail[i].x, b.trail[i].y);
+          ctx.moveTo(sx, camY - 50);
+          ctx.lineTo(sx, camY + H + 50);
+          ctx.stroke();
+        }
+
+        // Đường nối giai điệu mờ giữa các nốt đã chạm
+        if (nextIdx > 1) {
+          ctx.strokeStyle = `rgba(192, 132, 252, ${0.22 * fadeOut})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(notes[0].x, notes[0].y);
+          for (let i = 1; i < Math.min(nextIdx, notes.length); i++) {
+            ctx.lineTo(notes[i].x, notes[i].y);
           }
           ctx.stroke();
         }
 
-        // Vẽ bóng (gom 2 batch màu: Xanh băng #38bdf8 & Tím nhạt #c084fc)
-        ctx.save();
-        if (!shattered) {
-          ctx.beginPath();
-          ctx.rect(box.x, box.y, box.w, box.h);
-          ctx.clip();
-        }
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        for (const b of balls) {
-          if (b.isPurple) continue;
-          ctx.moveTo(b.x + b.r, b.y);
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        }
-        ctx.fill();
-
-        ctx.fillStyle = '#c084fc';
-        ctx.beginPath();
-        for (const b of balls) {
-          if (!b.isPurple) continue;
-          ctx.moveTo(b.x + b.r, b.y);
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        ctx.restore();
-
-        if (!shattered && balls.length < FULL_CAPACITY) {
-          drawSawBlade();
-        }
-
-        // Hạt ánh sáng va chạm
-        for (const sp of sparks) {
-          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-          ctx.fillStyle = sp.color;
-          ctx.beginPath();
-          ctx.arc(sp.x, sp.y, 1.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        // Khung kính & vết nứt
-        if (!shattered) {
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = pressure > 0.78 ? 'rgba(192, 132, 252, 0.85)' : 'rgba(56, 189, 248, 0.65)';
-          ctx.shadowColor = pressure > 0.78 ? '#c084fc' : '#38bdf8';
-          ctx.shadowBlur = 12 + pressure * 12;
-          ctx.strokeRect(box.x, box.y, box.w, box.h);
-          ctx.shadowBlur = 0;
-
-          ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)';
-          ctx.lineWidth = 1.2;
-          for (const pts of cracks) {
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-            ctx.stroke();
-          }
-        }
-
-        // Mảnh kính tan nhẹ
-        for (const s of shards) {
-          if (s.alpha <= 0) continue;
+        // Vòng sóng âm lan tỏa
+        for (const rp of ripples) {
           ctx.save();
-          ctx.translate(s.x, s.y);
-          ctx.rotate(s.rot);
-          ctx.globalAlpha = s.alpha;
-          ctx.fillStyle = 'rgba(224, 242, 254, 0.7)';
+          ctx.globalAlpha = Math.max(0, rp.alpha);
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(0, -s.size);
-          ctx.lineTo(s.size * 0.6, s.size * 0.4);
-          ctx.lineTo(-s.size * 0.5, s.size * 0.55);
-          ctx.closePath();
-          ctx.fill();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
           ctx.restore();
         }
 
+        // Các nốt nhạc trong tầm nhìn
+        for (const n of notes) {
+          if (n.y < camY - 80 || n.y > camY + H + 80) continue;
+          drawMusicalNote(n);
+        }
+
+        // Motion trail mảnh & dài của quả bóng
+        for (let i = 1; i < ball.trail.length; i++) {
+          const ratio = i / ball.trail.length;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${ratio * 0.42 * fadeOut})`;
+          ctx.lineWidth = Math.max(1.2, BALL_R * 0.85 * ratio);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ball.trail[i - 1].x, ball.trail[i - 1].y);
+          ctx.lineTo(ball.trail[i].x, ball.trail[i].y);
+          ctx.stroke();
+        }
+
+        // Quả bóng ánh trăng phát sáng dịu
+        ctx.save();
+        ctx.globalAlpha = fadeOut;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 16;
+        const grad = ctx.createRadialGradient(
+          ball.x - 2.5, ball.y - 2.5, 1,
+          ball.x, ball.y, BALL_R
+        );
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(0.6, '#38bdf8');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Hạt bụi ánh sáng
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
         ctx.restore();
       }
 
@@ -1009,7 +802,7 @@
             } else if (state === 'payoff') {
               simTime += FIXED_DT;
               outroTimer += FIXED_DT;
-              if (outroTimer >= 2.5) {
+              if (outroTimer >= 3.2) {
                 state = 'ended';
                 const ok = simTime >= DURATION.min && simTime <= DURATION.max;
                 console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
@@ -1037,7 +830,7 @@
       btnSound.addEventListener('click', () => {
         initAudio();
         soundEnabled = !soundEnabled;
-        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.62 : 0, audioCtx.currentTime, 0.04);
+        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
         btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
       });
 
