@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hypno Chop — Scissor Multiplier Simulation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: #05070c;
+      color: #e0f2fe;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+      background: #07090f;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 189, 248, 0.06);
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .controls {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+    }
+    button {
+      font: 600 12px system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      background: #0d121d;
+      border: 1px solid rgba(224, 242, 254, 0.18);
+      border-radius: 999px;
+      padding: 8px 15px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    button:hover { border-color: rgba(56, 189, 248, 0.55); }
+    button.primary {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: #0d121d;
+      border: 1px solid rgba(224, 242, 254, 0.16);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .speed-group button {
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      color: rgba(224, 242, 254, 0.5);
+    }
+    .speed-group button.active {
+      background: rgba(192, 132, 252, 0.22);
+      color: #e9d5ff;
+    }
+    @media (max-width: 380px) {
+      button { padding: 8px 10px; letter-spacing: 0.04em; }
+      .speed-group button { padding: 6px 8px; }
+      .controls { gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c" aria-label="Hypno Chop ball simulation"></canvas>
+  </div>
+  <div class="controls" role="group" aria-label="Playback controls">
+    <button id="btn-start" class="primary">Start</button>
+    <button id="btn-sound">Sound: ON</button>
+    <div class="speed-group">
+      <button data-s="1" class="sp active">1x</button>
+      <button data-s="1.5" class="sp">1.5x</button>
+      <button data-s="2" class="sp">2x</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 1. CẤU HÌNH THỜI LƯỢNG & PRNG CÓ SEED
+      // ==========================================
+      const DURATION = { min: 30, target: 40, max: 60 };
+      const SEED = Number(new URLSearchParams(location.search).get('seed')) || 20261219;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      let rng = mulberry32(SEED);
+
+      // ==========================================
+      // 2. WEB AUDIO API (MARIMBA / KALIMBA + REVERB)
+      // ==========================================
+      let audioCtx = null;
+      let masterGain = null;
+      let reverbNode = null;
+      let soundEnabled = true;
+      let lastNoteAt = -1;
+
+      // C minor pentatonic trầm ấm
+      const SCALE = [130.81, 155.56, 174.61, 196.00, 233.08, 261.63, 311.13, 349.23, 392.00, 466.16, 523.25];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.ratio.value = 5;
+          comp.connect(audioCtx.destination);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundEnabled ? 0.65 : 0;
+          masterGain.connect(comp);
+
+          const sr = audioCtx.sampleRate;
+          const len = Math.floor(sr * 3.8);
+          const ir = audioCtx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 3.0);
+            }
+          }
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = ir;
+
+          const wet = audioCtx.createGain();
+          wet.gain.value = 0.44;
+          reverbNode.connect(wet);
+          wet.connect(masterGain);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playChopSound(chopCount, cutAmount) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        if (now - lastNoteAt < 0.08) return;
+        lastNoteAt = now;
+
+        const freq = SCALE[chopCount % SCALE.length];
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const overEnv = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        over.type = 'triangle';
+        over.frequency.setValueAtTime(freq * 2, now);
+
+        const vol = Math.min(0.18, 0.1 + Math.min(1, cutAmount / 40) * 0.08);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(vol, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+        overEnv.gain.setValueAtTime(0.0001, now);
+        overEnv.gain.linearRampToValueAtTime(vol * 0.25, now + 0.004);
+        overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+        osc.connect(env);
+        over.connect(overEnv);
+        overEnv.connect(masterGain);
+        env.connect(masterGain);
+        env.connect(reverbNode);
+
+        osc.start(now);
+        over.start(now);
+        osc.stop(now + 0.95);
+        over.stop(now + 0.22);
+      }
+
+      function playFinaleChord() {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        // Hợp âm Cm9 trầm ấm ngân dài
+        [130.81, 196.00, 233.08, 293.66, 311.13, 392.00].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = i < 2 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          const peak = i < 2 ? 0.15 : 0.055;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peak, now + 0.08 + i * 0.03);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+          osc.connect(env);
+          env.connect(masterGain);
+          env.connect(reverbNode);
+          osc.start(now);
+          osc.stop(now + 4.5);
+        });
+      }
+
+      // ==========================================
+      // 3. CANVAS 9:16 & VẬT LÝ HAI LƯỠI KÉO
+      // ==========================================
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const W = 390, H = 693;
+      const dpr = 2;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
+
+      const btnStart = document.getElementById('btn-start');
+      const btnSound = document.getElementById('btn-sound');
+
+      const CX = W / 2, CY = 359, R = 166, TAU = 2 * Math.PI;
+      const MAX_BALLS = 3000, DT = 1 / 60, BURST_AT = 37.25;
+      const START_RADIUS = 9, MIN_RADIUS = 2.25;
+      const BALL_SCALE = 0.95; // Chỉ thu nhỏ hình bi, giữ nguyên bán kính va chạm.
+      const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+      const smooth = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
+
+      // Mỗi lần khép kéo: thời gian, hệ số tách, số bi gần đường cắt được chọn.
+      // Khoảng nghỉ ngắn dần, riêng lần khép cuối lấy đà lâu hơn.
+      const cuts = [
+        [1,2,1], [3.3,2,2], [5.5,2,4], [7.6,2,8], [9.6,2,12], [11.5,2,20], [13.3,2,32],
+        [15.05,3,22], [16.75,3,30], [18.4,3,40], [20,3,50], [21.55,3,60], [23.05,3,71],
+        [24.5,5,46], [25.9,5,52], [27.25,5,58], [28.55,5,64], [29.8,5,70], [31,5,76],
+        [32.15,8,39], [33.25,8,36], [34.3,8,32], [35.35,8,18], [36.85,8,5]
+      ];
+
+      // Tọa độ cục bộ quanh tâm. Các mảng được tái sử dụng suốt lượt chạy.
+      const floats = () => new Float32Array(MAX_BALLS);
+      const x = floats(), y = floats(), vx = floats(), vy = floats();
+      const prevX = floats(), prevY = floats(), born = floats();
+      const predictedX = floats(), predictedY = floats();
+      const tint = new Uint8Array(MAX_BALLS);
+      const maxStride = Math.ceil(R / MIN_RADIUS) + 3;
+      const next = new Int32Array(MAX_BALLS), heads = new Int32Array(maxStride * maxStride);
+      const distanceBins = new Int32Array(340);
+      let state = 'idle', speed = 1, simTime = 0, acc = 0, lastFrame = 0;
+      let count, chops, radius, targetRadius, axis, opening, lastCut;
+      const sparks = [], shards = [];
+
+      function reset() {
+        rng = mulberry32(SEED);
+        count = 1; chops = 0; simTime = acc = 0;
+        lastCut = -10; lastNoteAt = -1;
+        axis = -0.42; opening = 1.38;
+        radius = targetRadius = START_RADIUS;
+        x[0] = prevX[0] = 85; y[0] = prevY[0] = -39;
+        vx[0] = -46; vy[0] = 86; tint[0] = 0; born[0] = -2;
+        sparks.length = shards.length = 0;
+      }
+
+      // Hai lưỡi quay ngược chiều. Sau mỗi nửa vòng, chúng gặp nhau ở phía đối diện.
+      function bladePose(t) {
+        const start = chops ? cuts[chops - 1][0] : 0;
+        const end = cuts[chops][0];
+        const phase = clamp((t - start) / (end - start), 0, 1);
+        const u = phase * 0.63 + smooth(phase) * 0.37;
+        axis = -0.42 + 0.42 * (chops + u);
+        opening = chops === 0 ? 1.38 * (1 - u) :
+          -(chops - 1 + u) * Math.PI;
+      }
+
+      function split(mult, quota) {
+        const a = axis + opening, ca = Math.cos(a), sa = Math.sin(a);
+        distanceBins.fill(-1);
+        // Gom theo khoảng cách đến đoạn lưỡi vừa khép, không cần sắp xếp toàn bộ.
+        for (let i = 0; i < count; i++) {
+          const along = clamp(x[i] * ca + y[i] * sa, 8, R - 3);
+          const dx = x[i] - along * ca, dy = y[i] - along * sa;
+          const bin = Math.min(distanceBins.length - 1, Math.floor(Math.sqrt(dx * dx + dy * dy)));
+          next[i] = distanceBins[bin];
+          distanceBins[bin] = i;
+        }
+        const before = count;
+        const color = chops < 4 ? 1 : chops < 8 ? 2 : chops < 13 ? 3 : chops < 19 ? 4 : 5;
+        for (let b = 0; b < distanceBins.length && quota > 0; b++) {
+          for (let i = distanceBins[b]; i !== -1 && quota > 0; i = next[i]) {
+            quota--;
+            // Các mảnh cùng xuất phát tại bi mẹ, xung lực tỏa đều và triệt tiêu nhau.
+            const dir = a + Math.PI / 2 + (rng() - 0.5) * 0.85;
+            const impulse = (175 + rng() * 55) / (1 + count * 0.0016);
+            const ux = vx[i] * 0.65, uy = vy[i] * 0.65;
+            for (let j = 0; j < mult && (j === 0 || count < MAX_BALLS); j++) {
+              const k = j === 0 ? i : count++;
+              const angle = dir + j * TAU / mult;
+              if (j) {
+                prevX[k] = x[k] = x[i];
+                prevY[k] = y[k] = y[i];
+                tint[k] = color;
+              }
+              vx[k] = ux + Math.cos(angle) * impulse;
+              vy[k] = uy + Math.sin(angle) * impulse;
+              born[k] = simTime;
+            }
+          }
+        }
+        lastCut = simTime;
+        chops++;
+        targetRadius = Math.min(START_RADIUS, MIN_RADIUS * (MAX_BALLS / count) ** 0.265);
+        playChopSound(chops, count - before);
+        for (let k = 0; k < 26; k++) {
+          const d = 12 + rng() * 146;
+          const v = (rng() - 0.5) * 225;
+          sparks.push({ x: ca * d, y: sa * d, vx: -sa * v, vy: ca * v, life: 0.2 + rng() * 0.32 });
+        }
+      }
+
+      // Lưới liên kết. Đẩy tách theo cặp, trao đổi vận tốc pháp tuyến khi đang tiến lại.
+      function solvePairs(diameter, bounce) {
+        const stride = Math.ceil(2 * R / diameter) + 3;
+        heads.fill(-1, 0, stride * stride);
+        const d2 = diameter * diameter;
+        for (let i = 0; i < count; i++) {
+          const col = 1 + Math.floor((x[i] + R) / diameter);
+          const row = 1 + Math.floor((y[i] + R) / diameter);
+          const cell = row * stride + col;
+          for (let line = cell - stride; line <= cell + stride; line += stride) {
+            for (let h = line - 1; h <= line + 1; h++) {
+              for (let j = heads[h]; j >= 0; j = next[j]) {
+                const dx = x[i] - x[j], dy = y[i] - y[j], dd = dx * dx + dy * dy;
+                if (dd >= d2 || dd < 1e-10) continue;
+                const dist = Math.sqrt(dd), nx = dx / dist, ny = dy / dist;
+                const push = (diameter - dist) * 0.49;
+                x[i] += nx * push; y[i] += ny * push;
+                x[j] -= nx * push; y[j] -= ny * push;
+                if (!bounce) continue;
+                const approach = (vx[i] - vx[j]) * nx + (vy[i] - vy[j]) * ny;
+                if (approach >= 0) continue;
+                const kick = -approach * bounce;
+                vx[i] += nx * kick; vy[i] += ny * kick;
+                vx[j] -= nx * kick; vy[j] -= ny * kick;
+              }
+            }
+          }
+          next[i] = heads[cell];
+          heads[cell] = i;
+        }
+      }
+
+      function confine() {
+        const wall = R - radius - 1, wall2 = wall * wall;
+        for (let i = 0; i < count; i++) {
+          const d2 = x[i] * x[i] + y[i] * y[i];
+          if (d2 < wall2) continue;
+          const inv = 1 / Math.sqrt(d2), nx = x[i] * inv, ny = y[i] * inv;
+          x[i] = wall * nx; y[i] = wall * ny;
+          const kick = 1.9 * Math.max(0, vx[i] * nx + vy[i] * ny);
+          vx[i] -= kick * nx; vy[i] -= kick * ny;
+        }
+      }
+
+      function sweep(angle, omega, fill) {
+        const ca = Math.cos(angle), sa = Math.sin(angle);
+        const width = radius + 2;
+        for (let i = 0; i < count; i++) {
+          const d = x[i] * ca + y[i] * sa;
+          if (d < 6) continue;
+          const side = y[i] * ca - x[i] * sa;
+          if (Math.abs(side) >= width) continue;
+          const sign = side < 0 ? -1 : 1;
+          const penetration = (width - Math.abs(side)) * sign * 0.84 * (1 - fill) ** 2;
+          x[i] -= sa * penetration; y[i] += ca * penetration;
+          const relative = (omega * d - (vy[i] * ca - vx[i] * sa)) * sign;
+          if (relative > 0) {
+            const impulse = Math.min(relative * 1.25, 255 * (1 - fill) + 40) * sign;
+            vx[i] -= sa * impulse; vy[i] += ca * impulse;
+          }
+        }
+      }
+
+      function moveBalls(dt) {
+        const fill = count / MAX_BALLS;
+        const oldA = axis + opening, oldB = axis - opening;
+        if (chops < cuts.length) bladePose(simTime);
+        const da = axis + opening - oldA, db = axis - opening - oldB;
+        const limit = 365 - 260 * Math.sqrt(fill);
+        const steps = Math.ceil(limit * dt / radius);
+        const h = dt / steps;
+        const drag = Math.exp(-(0.22 + fill * 0.88) * h);
+        // Giữ khoảng cách giữa các bi khi đông để dòng xoáy không bỏ trống tâm.
+        const spacing = 2 * (radius + 0.55 * smooth(fill));
+        for (let s = 1; s <= steps; s++) {
+          for (let i = 0; i < count; i++) {
+            // Dòng xoáy nhẹ giữ đà giữa hai lần quét.
+            const spin = (0.12 + 0.50 * fill) * h;
+            const ux = vx[i] * drag - y[i] * spin, uy = vy[i] * drag + x[i] * spin;
+            const v2 = ux * ux + uy * uy;
+            const scale = v2 > limit * limit ? limit / Math.sqrt(v2) : 1;
+            vx[i] = ux * scale; vy[i] = uy * scale;
+            x[i] += vx[i] * h; y[i] += vy[i] * h;
+          }
+          if (chops < cuts.length) {
+            sweep(oldA + da * s / steps, da / dt, fill);
+            sweep(oldB + db * s / steps, db / dt, fill);
+          }
+          confine();
+          solvePairs(spacing, 0.97 - 0.22 * fill);
+          confine();
+          // Truyền áp lực giữa các lớp bi để không bị dồn hết ra vành.
+          predictedX.set(x); predictedY.set(y);
+          solvePairs(spacing, 0);
+          const passes = fill > 0.9 ? 2 : fill > 0.6 ? 1 : 0;
+          for (let pass = 0; pass < passes; pass++) {
+            confine();
+            solvePairs(spacing, 0);
+          }
+          for (let i = 0; i < count; i++) {
+            vx[i] += (x[i] - predictedX[i]) * 0.5 / h;
+            vy[i] += (y[i] - predictedY[i]) * 0.5 / h;
+          }
+          confine();
+        }
+      }
+
+      function burst() {
+        state = 'payoff';
+        playFinaleChord();
+        for (let i = 0; i < count; i++) {
+          const angle = Math.atan2(y[i], x[i]) + (rng() - 0.5) * 0.32;
+          const v = 135 + 0.85 * Math.hypot(x[i], y[i]) + rng() * 175;
+          vx[i] = v * Math.cos(angle); vy[i] = v * Math.sin(angle) - 100;
+        }
+        for (let i = 0; i < 36; i++) {
+          const a = i * TAU / 36;
+          const v = 120 + rng() * 180;
+          shards.push({ a, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 65, spin: (rng() - 0.5) * 11 });
+        }
+      }
+
+      function step() {
+        simTime += DT;
+        prevX.set(x); prevY.set(y);
+        if (state === 'running') {
+          radius += (targetRadius - radius) * 0.16;
+          moveBalls(DT);
+          if (chops < cuts.length && simTime + 1e-8 >= cuts[chops][0]) {
+            split(cuts[chops][1], cuts[chops][2]);
+          }
+          if (count === MAX_BALLS && simTime + 1e-8 >= BURST_AT) burst();
+        } else {
+          for (let i = 0; i < count; i++) {
+            vy[i] += 720 * DT;
+            x[i] += vx[i] * DT; y[i] += vy[i] * DT;
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx * DT; p.y += p.vy * DT;
+          if ((p.life -= DT) < 0) sparks.splice(i, 1);
+        }
+      }
+
+      // Bi thủy tinh: chỉ tạo gradient một lần cho mỗi màu.
+      const palette = ['#32caff', '#5585ff', '#2ae3d1', '#a287ff', '#e88bff', '#ffac78'];
+      const beads = palette.map(color => {
+        const img = document.createElement('canvas');
+        img.width = img.height = 64;
+        const g = img.getContext('2d');
+        const inset = 32 * (1 - BALL_SCALE);
+        g.setTransform(BALL_SCALE, 0, 0, BALL_SCALE, inset, inset);
+        const light = g.createRadialGradient(22, 17, 1, 32, 32, 32);
+        light.addColorStop(0, '#ffffff');
+        light.addColorStop(0.24, color);
+        light.addColorStop(0.72, color);
+        light.addColorStop(1, '#172245');
+        g.fillStyle = light;
+        g.beginPath(); g.arc(32, 32, 32, 0, TAU); g.fill();
+        g.strokeStyle = '#ffffff80'; g.lineWidth = 2.2;
+        g.beginPath(); g.arc(32, 32, 28, 0.55, 1.45); g.stroke();
+        return img;
+      });
+      // Ở mật độ cao, dùng ảnh bi đúng kích thước pixel để tránh hàng nghìn
+      // lần nội suy lại ảnh 64 × 64 mỗi khung hình.
+      const tinyBeads = [];
+      for (let side = 6; side <= 16; side++) {
+        tinyBeads[side] = beads.map(bead => {
+          const img = document.createElement('canvas');
+          img.width = img.height = side;
+          const g = img.getContext('2d');
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(bead, 0, 0, side, side);
+          return img;
+        });
+      }
+      const field = ctx.createRadialGradient(0, -42, 0, 0, 0, 203);
+      field.addColorStop(0, '#112541');
+      field.addColorStop(0.78, '#0a1529');
+      field.addColorStop(1, '#07090f');
+      const metal = ctx.createLinearGradient(0, -4, 0, 4);
+      metal.addColorStop(0, '#ffac42');
+      metal.addColorStop(0.38, '#fff9cd');
+      metal.addColorStop(0.55, '#ffce58');
+      metal.addColorStop(1, '#bd6720');
+
+      function arc(r, from, to, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath(); ctx.arc(0, 0, r, from, to); ctx.stroke();
+      }
+
+      function drawRing(fill, age) {
+        const pressure = smooth((fill - 0.65) / 0.28);
+        const pulse = Math.exp(-age * 5);
+        const shake = pressure * (Math.sin(simTime * 19) * 0.6 + 2.2 * pulse);
+        const r = R + shake;
+        const edge = 'hsl(' + (195 + 65 * smooth(fill * 2) + 96 * pressure) + ' 96% 72%)';
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.shadowBlur = 13 + 11 * pulse;
+        ctx.shadowColor = edge;
+        arc(r, 0, TAU, edge, 2.4 + pressure);
+        ctx.shadowBlur = 0;
+        for (let j = 0; j < 120; j++) {
+          const angle = j * TAU / 120 - Math.PI / 2;
+          const c = j / 120 < fill ? edge : '#314055';
+          const length = j % 5 === 0 ? 5 : 2;
+          const ca = Math.cos(angle), sa = Math.sin(angle);
+          ctx.strokeStyle = c; ctx.lineWidth = j % 5 === 0 ? 1.8 : 1;
+          ctx.beginPath(); ctx.moveTo(174 * ca, 174 * sa);
+          ctx.lineTo((174 + length) * ca, (174 + length) * sa); ctx.stroke();
+        }
+        arc(171, -Math.PI / 2, TAU * fill - Math.PI / 2, edge, 1.6);
+        ctx.restore();
+      }
+
+      function blade(angle, pulse) {
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.shadowBlur = 9 + pulse * 16;
+        ctx.shadowColor = '#ffae36';
+        ctx.fillStyle = metal;
+        ctx.beginPath();
+        ctx.moveTo(0, -4.5); ctx.lineTo(R - 9, -2.3);
+        ctx.lineTo(R - 2, 0); ctx.lineTo(R - 9, 2.3); ctx.lineTo(0, 4.5);
+        ctx.fill();
+        ctx.fillStyle = '#fff6c2';
+        ctx.beginPath(); ctx.arc(R - 6, 0, 3.2, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawScissors(a, b, pulse) {
+        blade(a, pulse);
+        blade(b, pulse);
+        ctx.fillStyle = '#111729';
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.fill();
+        arc(8, 0, TAU, '#ffce58', 2);
+        arc(2.5, 0, TAU, '#fff3b0', 3);
+      }
+
+      function draw(alpha) {
+        const age = simTime - lastCut, t = simTime - BURST_AT;
+        const burstMode = state === 'payoff';
+        const fadeIn = smooth((simTime - 39.1) / 0.9);
+        const pulse = Math.exp(-age * 6);
+        ctx.fillStyle = '#07090f';
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(CX, CY);
+        const zoom = burstMode ? 1 + 0.09 * Math.sin(Math.PI * clamp(t / 1.3, 0, 1)) : 1;
+        ctx.scale(zoom, zoom);
+        ctx.fillStyle = field;
+        ctx.fillRect(-W / 2, -215, W, 430);
+        if (!burstMode) {
+          drawRing(count / MAX_BALLS, age);
+          if (chops < cuts.length) {
+            const charge = smooth(1 - (cuts[chops][0] - simTime) / 0.37);
+            if (charge > 0) {
+              const mid = axis - chops * Math.PI;
+              const gap = Math.abs(opening + chops * Math.PI);
+              ctx.fillStyle = `rgba(255, 191, 65, ${0.21 * charge})`;
+              ctx.beginPath(); ctx.moveTo(0, 0);
+              ctx.arc(0, 0, R - 1, mid - gap, mid + gap); ctx.fill();
+            }
+          }
+        }
+        if (age < 0.55 && !burstMode) {
+          ctx.globalAlpha = 0.6 * (1 - age / 0.55);
+          arc(8 + 156 * (1 - (1 - age / 0.55) ** 2), 0, TAU, '#ffdc7b', 2.5);
+          ctx.globalAlpha = 1;
+        }
+        if (burstMode) {
+          ctx.globalAlpha = clamp(1 - t / 1.25, 0, 1);
+          for (const p of shards) {
+            ctx.save();
+            ctx.translate(R * Math.cos(p.a) + p.vx * t, R * Math.sin(p.a) + p.vy * t + 230 * t * t);
+            ctx.rotate(p.a + p.spin * t);
+            ctx.translate(-R, 0);
+            arc(R, -0.075, 0.075, '#ff9597', 3);
+            ctx.restore();
+          }
+          arc(R + 280 * t, 0, TAU, '#ffe4ac', 4);
+          ctx.globalAlpha = clamp(1 - (t - 1.3) / 0.6, 0, 1);
+        }
+        // Đuôi theo hướng chuyển động khi ít bi, tắt dần khi mật độ tăng.
+        if (count < 350) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let k = 3; k > 0; k--) {
+            ctx.strokeStyle = 'rgba(92,192,255,' + (0.095 * (1 - count / 350)) + ')';
+            ctx.lineWidth = radius * (1.5 - k * 0.26);
+            ctx.beginPath();
+            for (let i = 0; i < count; i++) {
+              ctx.moveTo(x[i], y[i]);
+              ctx.lineTo(x[i] - vx[i] * 0.033 * k, y[i] - vy[i] * 0.033 * k);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        for (let i = 0; i < count; i++) {
+          const px = prevX[i] + (x[i] - prevX[i]) * alpha;
+          const py = prevY[i] + (y[i] - prevY[i]) * alpha;
+          if (Math.abs(px) > 210 || py > H - CY + 10 || py < -CY - 10) continue;
+          const dt = simTime - born[i];
+          const size = dt < 0.24 ? radius * (0.67 + 0.33 * smooth(dt / 0.12) + 0.13 * Math.sin(dt * Math.PI / 0.24)) : radius;
+          const side = Math.round(size * 2 * dpr);
+          if (tinyBeads[side] && zoom === 1) {
+            const left = Math.round(px * dpr - side / 2) / dpr;
+            const top = Math.round(py * dpr - side / 2) / dpr;
+            ctx.drawImage(tinyBeads[side][tint[i]], left, top, side / dpr, side / dpr);
+          } else {
+            ctx.drawImage(beads[tint[i]], px - size, py - size, size * 2, size * 2);
+          }
+        }
+        if (!burstMode) {
+          drawScissors(axis + opening, axis - opening, pulse);
+          ctx.fillStyle = '#fff0b0';
+          for (const p of sparks) {
+            ctx.globalAlpha = Math.min(1, p.life * 4);
+            ctx.fillRect(p.x - 1, p.y - 1, 2.4, 2.4);
+          }
+        }
+        if (fadeIn > 0) {
+          ctx.globalAlpha = fadeIn;
+          drawRing(1 / MAX_BALLS, 10);
+          ctx.drawImage(beads[0], 85 - START_RADIUS, -39 - START_RADIUS, 2 * START_RADIUS, 2 * START_RADIUS);
+          drawScissors(-0.42 + 1.38, -0.42 - 1.38, 0);
+        }
+        ctx.restore();
+      }
+
+      function loop(now) {
+        acc += clamp((now - lastFrame) / 1000, 0, 0.1) * speed;
+        lastFrame = now;
+        let steps = 0;
+        while (acc >= DT && steps++ < 5 && simTime < DURATION.target - 1e-8) {
+          step();
+          acc -= DT;
+        }
+        if (acc >= DT) acc %= DT;
+        if (simTime >= DURATION.target - 1e-8) {
+          const ok = count === MAX_BALLS && simTime >= DURATION.min && simTime <= DURATION.max;
+          console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
+          state = 'ended';
+          reset();
+          draw(1);
+          return;
+        }
+        draw(acc / DT);
+        requestAnimationFrame(loop);
+      }
+
+      btnStart.addEventListener('click', () => {
+        initAudio();
+        if (state === 'idle' || state === 'ended') requestAnimationFrame(loop);
+        reset();
+        state = 'running';
+        lastFrame = performance.now();
+        btnStart.textContent = 'Restart';
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
+        btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+      });
+
+      document.querySelectorAll('.sp').forEach(b => b.addEventListener('click', () => {
+        speed = parseFloat(b.dataset.s);
+        document.querySelectorAll('.sp').forEach(x => x.classList.toggle('active', x === b));
+      }));
+
+      reset();
+      draw(1);
+    })();
+  </script>
+</body>
+</html>

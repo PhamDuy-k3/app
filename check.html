@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pause on 69 — 05_Physics_Lab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background: #05070c;
+      color: #e0f2fe;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px;
+    }
+    #stage {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 9 / 16;
+      background: #07090f;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 189, 248, 0.06);
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud {
+      position: absolute;
+      top: 20px;
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+    #hook {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #e0f2fe;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+      transition: opacity 0.6s ease;
+    }
+    #big-num {
+      margin-top: 4px;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      text-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    #stats {
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: rgba(224, 242, 254, 0.68);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+    #stats strong { color: #c084fc; font-weight: 600; }
+    .bar-wrap {
+      width: 150px;
+      height: 2px;
+      margin: 7px auto 0;
+      background: rgba(224, 242, 254, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #prog {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #c084fc);
+    }
+    #banner {
+      position: absolute;
+      bottom: 22px;
+      left: 18px;
+      right: 18px;
+      text-align: center;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #c084fc;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      text-shadow: 0 0 12px rgba(192, 132, 252, 0.45);
+      z-index: 5;
+    }
+    .controls {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+    }
+    button {
+      font: 600 12px system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e0f2fe;
+      background: #0d121d;
+      border: 1px solid rgba(224, 242, 254, 0.18);
+      border-radius: 999px;
+      padding: 8px 15px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    button:hover { border-color: rgba(56, 189, 248, 0.55); }
+    button.primary {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: #0d121d;
+      border: 1px solid rgba(224, 242, 254, 0.16);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .speed-group button {
+      border: 0;
+      background: transparent;
+      padding: 6px 11px;
+      color: rgba(224, 242, 254, 0.5);
+    }
+    .speed-group button.active {
+      background: rgba(192, 132, 252, 0.22);
+      color: #e9d5ff;
+    }
+    .debug-bar {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #0b0f18;
+      border: 1px solid rgba(224, 242, 254, 0.12);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(224, 242, 254, 0.72);
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .debug-bar.out-of-range {
+      border-color: #f43f5e;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <!-- KHUNG 9:16 SẠCH SẼ -->
+  <div id="stage">
+    <div id="hud">
+      <div id="hook">PAUSE ON 69</div>
+      <div id="big-num">--</div>
+    </div>
+    <canvas id="c"></canvas>
+    <div id="banner"></div>
+  </div>
+
+  <!-- ĐIỀU KHIỂN & BẢNG DEBUG NGOÀI KHUNG 9:16 -->
+  <div class="controls">
+    <div class="btn-row">
+      <button id="btn-start" class="primary">Start</button>
+      <button id="btn-sound">Sound: ON</button>
+      <div class="speed-group">
+        <button data-s="1" class="sp active">1x</button>
+        <button data-s="1.5" class="sp">1.5x</button>
+        <button data-s="2" class="sp">2x</button>
+      </div>
+    </div>
+    <div id="dbg-bar" class="debug-bar">
+      <span id="dbg-time">ELAPSED: 0.0s / 42.0s</span>
+      <span id="dbg-state">IDLE</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 1. CẤU HÌNH THỜI LƯỢNG & PRNG CÓ SEED
+      // ==========================================
+      const DURATION = { min: 30, target: 42, max: 60 }; // Hạng B: 40-50s ở 1x
+      let SEED = 20261269;
+
+      function mulberry32(a) {
+        return function () {
+          let t = (a += 0x6D2B79F5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      let rng = mulberry32(SEED);
+
+      // ==========================================
+      // 2. WEB AUDIO API (KALIMBA / MARIMBA + REVERB)
+      // ==========================================
+      let audioCtx = null;
+      let masterGain = null;
+      let reverbNode = null;
+      let soundEnabled = true;
+      let lastNoteAt = 0;
+
+      // C minor pentatonic trầm ấm
+      const SCALE = [130.81, 155.56, 174.61, 196.00, 233.08, 261.63, 311.13, 349.23, 392.00, 466.16, 523.25];
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -16;
+          comp.ratio.value = 5;
+          comp.connect(audioCtx.destination);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = soundEnabled ? 0.65 : 0;
+          masterGain.connect(comp);
+
+          const sr = audioCtx.sampleRate;
+          const len = Math.floor(sr * 3.6);
+          const ir = audioCtx.createBuffer(2, len, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const d = ir.getChannelData(ch);
+            for (let i = 0; i < len; i++) {
+              d[i] = (rng() * 2 - 1) * Math.pow(1 - i / len, 3.0);
+            }
+          }
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = ir;
+
+          const wet = audioCtx.createGain();
+          wet.gain.value = 0.42;
+          reverbNode.connect(wet);
+          wet.connect(masterGain);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playHopNote(tileIdx, isTarget) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        if (now - lastNoteAt < 0.08) return; // rate-limit chống rè
+        lastNoteAt = now;
+
+        const freq = SCALE[(tileIdx + (isTarget ? 4 : 0)) % SCALE.length];
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        const overEnv = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        over.type = 'triangle';
+        over.frequency.setValueAtTime(freq * 2, now);
+
+        const vol = isTarget ? 0.14 : 0.095;
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(vol, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + (isTarget ? 1.1 : 0.65));
+
+        overEnv.gain.setValueAtTime(0.0001, now);
+        overEnv.gain.linearRampToValueAtTime(vol * 0.22, now + 0.005);
+        overEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+        osc.connect(env);
+        over.connect(overEnv);
+        overEnv.connect(env);
+        env.connect(masterGain);
+        env.connect(reverbNode);
+
+        osc.start(now);
+        over.start(now);
+        osc.stop(now + 1.2);
+        over.stop(now + 0.2);
+      }
+
+      function playFinaleChord() {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        // Hợp âm Cm9 ngân dài mượt mà
+        [130.81, 196.00, 233.08, 293.66, 311.13, 392.00].forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const env = audioCtx.createGain();
+          osc.type = i < 2 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          const peak = i < 2 ? 0.14 : 0.055;
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peak, now + 0.08 + i * 0.03);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 4.3);
+          osc.connect(env);
+          env.connect(masterGain);
+          env.connect(reverbNode);
+          osc.start(now);
+          osc.stop(now + 4.4);
+        });
+      }
+
+      // ==========================================
+      // 3. CANVAS 9:16 RETINA & LƯỚI Ô SỐ 6x8
+      // ==========================================
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const W = 390, H = 693;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
+
+      const hookEl = document.getElementById('hook');
+      const bigNumEl = document.getElementById('big-num');
+      const bannerEl = document.getElementById('banner');
+      const btnStart = document.getElementById('btn-start');
+      const btnSound = document.getElementById('btn-sound');
+      const dbgBar = document.getElementById('dbg-bar');
+      const dbgTime = document.getElementById('dbg-time');
+      const dbgState = document.getElementById('dbg-state');
+
+      const COLS = 6, ROWS = 8, N = COLS * ROWS;
+      const TARGET_SLOTS = [2, 13, 27, 38, 47];
+      const FIXED_DT = 1 / 60;
+
+      const GRID_PAD = 18;
+      const GRID_TOP = 152;
+      const CELL = Math.min((W - GRID_PAD * 2) / COLS, (H - GRID_TOP - 46) / ROWS);
+      const X0 = W / 2 - (CELL * COLS) / 2;
+      const Y0 = GRID_TOP + (H - GRID_TOP - 46 - CELL * ROWS) / 2;
+
+      const cx = (i) => X0 + (i % COLS + 0.5) * CELL;
+      const cy = (i) => Y0 + (Math.floor(i / COLS) + 0.5) * CELL;
+
+      let nums = [];
+      let glow = new Array(N).fill(0);
+      let ripples = [];
+      let trail = [];
+
+      let state = 'idle'; // 'idle' | 'running' | 'payoff' | 'ended'
+      let speed = 1;
+      let simTime = 0;
+      let outroTimer = 0;
+      let acc = 0;
+      let lastFrame = performance.now();
+
+      let fromIdx = 20, toIdx = 20, curIdx = 20;
+      let hopPhase = 'dwell'; // 'dwell' | 'hop'
+      let hopTimer = 0, hopDur = 0.45, dwellDur = 0.08;
+      let pos = { x: 0, y: 0, h: 0 };
+      let squash = 0, hops = 0;
+      let midpointShown = false, nearMissShown = false;
+
+      function easeInOut(t) {
+        t = Math.max(0, Math.min(1, t));
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function showBanner(text) {
+        bannerEl.textContent = text;
+        bannerEl.style.opacity = '1';
+      }
+
+      function buildBoard() {
+        const pool = [];
+        for (let v = 1; v <= 99; v++) if (v !== 69) pool.push(v);
+        for (let a = pool.length - 1; a > 0; a--) {
+          const b = Math.floor(rng() * (a + 1));
+          const t = pool[a]; pool[a] = pool[b]; pool[b] = t;
+        }
+        nums = new Array(N);
+        for (let i = 0; i < N; i++) nums[i] = pool[i];
+        TARGET_SLOTS.forEach((p) => (nums[p] = 69));
+      }
+
+      function reset() {
+        rng = mulberry32(SEED);
+        buildBoard();
+        glow.fill(0);
+        ripples = [];
+        trail = [];
+        simTime = 0;
+        outroTimer = 0;
+        acc = 0;
+        fromIdx = 20;
+        toIdx = 20;
+        curIdx = 20;
+        hopPhase = 'dwell';
+        hopTimer = 0;
+        dwellDur = 0.35;
+        pos = { x: cx(20), y: cy(20), h: 0 };
+        squash = 0;
+        hops = 0;
+        midpointShown = false;
+        nearMissShown = false;
+
+        hookEl.style.opacity = '1';
+        bannerEl.style.opacity = '0';
+        bigNumEl.textContent = nums[20];
+        bigNumEl.style.color = '#38bdf8';
+        dbgBar.classList.remove('out-of-range');
+        dbgTime.textContent = `ELAPSED: 0.0s / ${DURATION.target.toFixed(1)}s`;
+        dbgState.textContent = 'IDLE';
+      }
+
+      function pickNextTile() {
+        const p = Math.min(1, simTime / DURATION.target);
+
+        // Finale Mode / Payoff: tại mốc ~39s đáp chuẩn vào ô 69
+        if (simTime >= DURATION.target - 3.2) {
+          const candidates = TARGET_SLOTS.filter((t) => t !== fromIdx);
+          return candidates[Math.floor(rng() * candidates.length)];
+        }
+
+        // Near-miss (78-90%): nhảy sát cạnh ô 69 nhưng chưa đáp hẳn vào 69
+        if (simTime >= DURATION.target * 0.78 && simTime < DURATION.target - 3.2) {
+          const target = TARGET_SLOTS[Math.floor(rng() * TARGET_SLOTS.length)];
+          const adj = [target - 1, target + 1, target - COLS, target + COLS].filter(
+            (n) => n >= 0 && n < N && n !== fromIdx && nums[n] !== 69
+          );
+          if (adj.length) return adj[Math.floor(rng() * adj.length)];
+        }
+
+        // Anti-early-finish: không để Payoff kết thúc sớm; trước 30s vẫn cho lướt qua 69 nhưng chưa khóa
+        if (rng() < 0.22 + p * 0.08) {
+          const o = TARGET_SLOTS.filter((t) => t !== fromIdx);
+          return o[Math.floor(rng() * o.length)];
+        }
+
+        const rr = Math.floor(fromIdx / COLS);
+        const cc = fromIdx % COLS;
+        const span = rng() < 0.7 ? 2 : 3;
+        let n = fromIdx, tries = 0;
+        while (n === fromIdx && tries < 20) {
+          const nr = Math.max(0, Math.min(ROWS - 1, rr + Math.round((rng() * 2 - 1) * span)));
+          const nc = Math.max(0, Math.min(COLS - 1, cc + Math.round((rng() * 2 - 1) * span)));
+          n = nr * COLS + nc;
+          tries++;
+        }
+        return n;
+      }
+
+      function onLand(idx) {
+        curIdx = idx;
+        glow[idx] = 1;
+        hops++;
+        const is69 = nums[idx] === 69;
+        squash = is69 ? 1.7 : 1.0;
+
+        const rippleColor = is69 || simTime >= DURATION.target * 0.5 ? '#c084fc' : '#38bdf8';
+        ripples.push({ x: cx(idx), y: cy(idx), age: 0, color: rippleColor });
+        if (ripples.length > 6) ripples.shift();
+
+        bigNumEl.textContent = nums[idx];
+        bigNumEl.style.color = is69 ? '#c084fc' : '#38bdf8';
+        playHopNote(idx, is69);
+
+        if (simTime >= DURATION.target - 3.2 && is69 && state === 'running') {
+          state = 'payoff';
+          outroTimer = 0;
+          playFinaleChord();
+          showBanner('69 LOCKED • PERFECT PAUSE');
+        }
+      }
+
+      function step(dt) {
+        const p = easeInOut(simTime / DURATION.target);
+        if (simTime > 3.2) hookEl.style.opacity = '0.32';
+
+        // Midpoint re-hook (~50%)
+        if (simTime >= DURATION.target * 0.5 && !midpointShown) {
+          midpointShown = true;
+          showBanner('HALFWAY • TEMPO UP');
+        }
+        // Near-miss (~78%)
+        if (simTime >= DURATION.target * 0.78 && !nearMissShown) {
+          nearMissShown = true;
+          showBanner('SO CLOSE • WATCH CLOSELY');
+        }
+
+        if (state === 'running') {
+          // Nhịp độ: chậm rãi đầu -> nhanh dần ở giữa -> chậm nhẹ lại ở near-miss
+          const speedFactor = simTime >= DURATION.target * 0.78
+            ? 0.85
+            : (1.0 - p * 0.34);
+
+          if (hopPhase === 'dwell') {
+            hopTimer += dt;
+            pos.x = cx(fromIdx);
+            pos.y = cy(fromIdx);
+            pos.h = 0;
+            if (hopTimer >= dwellDur) {
+              fromIdx = toIdx;
+              toIdx = pickNextTile();
+              const d = Math.hypot(cx(toIdx) - cx(fromIdx), cy(toIdx) - cy(fromIdx)) / CELL;
+              hopDur = (0.34 + d * 0.065) * speedFactor;
+              hopTimer = 0;
+              hopPhase = 'hop';
+            }
+          } else {
+            hopTimer += dt;
+            const t = Math.min(1, hopTimer / hopDur);
+            const e = easeInOut(t);
+            pos.x = cx(fromIdx) + (cx(toIdx) - cx(fromIdx)) * (0.35 * t + 0.65 * e);
+            pos.y = cy(fromIdx) + (cy(toIdx) - cy(fromIdx)) * (0.35 * t + 0.65 * e);
+
+            const dd = Math.hypot(cx(toIdx) - cx(fromIdx), cy(toIdx) - cy(fromIdx)) / CELL;
+            pos.h = Math.sin(Math.PI * t) * CELL * (0.85 + dd * 0.3);
+
+            const c2 = Math.max(0, Math.min(COLS - 1, Math.floor((pos.x - X0) / CELL)));
+            const r2 = Math.max(0, Math.min(ROWS - 1, Math.floor((pos.y - Y0) / CELL)));
+            curIdx = r2 * COLS + c2;
+            bigNumEl.textContent = nums[curIdx];
+            bigNumEl.style.color = nums[curIdx] === 69 ? '#c084fc' : '#38bdf8';
+
+            if (t >= 1) {
+              onLand(toIdx);
+              fromIdx = toIdx;
+              hopPhase = 'dwell';
+              hopTimer = 0;
+              dwellDur = (0.05 + rng() * 0.08) * speedFactor;
+            }
+          }
+        }
+
+        squash = Math.max(0, squash - dt * 4);
+        for (let i = 0; i < N; i++) glow[i] = Math.max(0, glow[i] - dt * 0.9);
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          ripples[i].age += dt;
+          if (ripples[i].age > 1.3) ripples.splice(i, 1);
+        }
+
+        trail.push({ x: pos.x, y: pos.y - pos.h });
+        if (trail.length > 16) trail.shift();
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function draw() {
+        ctx.fillStyle = '#07090f';
+        ctx.fillRect(0, 0, W, H);
+
+        const ts = CELL * 0.84;
+
+        // Vẽ lưới 48 ô số theo bảng màu Dark Luxury (Xanh băng #38bdf8 & Tím nhạt #c084fc)
+        for (let i = 0; i < N; i++) {
+          const x = cx(i), y = cy(i);
+          let waveVal = 0;
+          let waveCol = '#38bdf8';
+
+          for (const rp of ripples) {
+            const d = Math.hypot(x - rp.x, y - rp.y) / CELL;
+            const front = rp.age * 7;
+            const fade = Math.max(0, 1 - rp.age / 1.3);
+            const v = Math.exp(-Math.pow(d - front, 2) / 0.9) * fade * 0.85;
+            if (v > waveVal) { waveVal = v; waveCol = rp.color; }
+          }
+
+          const g = Math.max(waveVal, glow[i] * 0.75);
+          const isCur = i === curIdx;
+          const is69 = nums[i] === 69;
+
+          ctx.save();
+          ctx.translate(x, y);
+          if (isCur) {
+            const sc = 1.06 + squash * 0.08;
+            ctx.scale(sc, sc);
+          }
+
+          drawRoundedRect(-ts / 2, -ts / 2, ts, ts, ts * 0.22);
+          if (isCur) {
+            const activeCol = is69 ? '#c084fc' : '#38bdf8';
+            ctx.fillStyle = activeCol;
+            ctx.shadowColor = activeCol;
+            ctx.shadowBlur = ts * 0.55;
+          } else if (g > 0.02) {
+            ctx.fillStyle = waveCol === '#c084fc'
+              ? `rgba(192, 132, 252, ${0.14 + g * 0.36})`
+              : `rgba(56, 189, 248, ${0.14 + g * 0.36})`;
+          } else {
+            ctx.fillStyle = '#0d121d';
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          if (!isCur) {
+            ctx.strokeStyle = is69 ? 'rgba(192, 132, 252, 0.28)' : 'rgba(56, 189, 248, 0.12)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = isCur
+            ? '#05070c'
+            : (is69 ? `rgba(192, 132, 252, ${0.72 + g * 0.28})` : `rgba(224, 242, 254, ${0.32 + g * 0.65})`);
+          ctx.font = `700 ${Math.round(ts * 0.42)}px system-ui, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(nums[i], 0, ts * 0.03);
+          ctx.restore();
+        }
+
+        // Motion trail mảnh & mượt
+        const ballCol = nums[curIdx] === 69 || midpointShown ? '#c084fc' : '#38bdf8';
+        for (let k = 1; k < trail.length; k++) {
+          const a = k / trail.length;
+          ctx.strokeStyle = ballCol === '#c084fc'
+            ? `rgba(192, 132, 252, ${a * 0.35})`
+            : `rgba(56, 189, 248, ${a * 0.35})`;
+          ctx.lineWidth = Math.max(1.2, CELL * 0.18 * a);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(trail[k - 1].x, trail[k - 1].y);
+          ctx.lineTo(trail[k].x, trail[k].y);
+          ctx.stroke();
+        }
+
+        // Bóng đổ trên mặt lưới
+        ctx.fillStyle = `rgba(0, 0, 0, ${Math.max(0.1, 0.45 - (pos.h / CELL) * 0.14)})`;
+        ctx.beginPath();
+        ctx.ellipse(pos.x, pos.y + CELL * 0.1, CELL * 0.2, CELL * 0.08, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Quả bi phát sáng dịu
+        ctx.save();
+        ctx.translate(pos.x, pos.y - pos.h - CELL * 0.1);
+        const sq = squash * 0.22;
+        ctx.scale(1 + sq, 1 - sq);
+        const br = CELL * 0.19;
+        const gr = ctx.createRadialGradient(-br * 0.3, -br * 0.3, br * 0.1, 0, 0, br);
+        gr.addColorStop(0, '#e0f2fe');
+        gr.addColorStop(1, ballCol);
+        ctx.shadowColor = ballCol;
+        ctx.shadowBlur = CELL * 0.45;
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.arc(0, 0, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const frameDt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        if (state === 'running' || state === 'payoff') {
+          acc += frameDt * speed;
+          while (acc >= FIXED_DT && state !== 'ended') {
+            step(FIXED_DT);
+            if (state === 'running') {
+              simTime += FIXED_DT;
+            } else if (state === 'payoff') {
+              simTime += FIXED_DT;
+              outroTimer += FIXED_DT;
+              if (outroTimer >= 3.0) {
+                state = 'ended';
+                const ok = simTime >= DURATION.min && simTime <= DURATION.max;
+                console.log(`[DURATION] finished at ${simTime.toFixed(1)}s (${ok ? 'OK' : 'OUT OF RANGE'})`);
+                dbgState.textContent = ok ? 'OK' : 'OUT OF RANGE';
+                if (!ok) dbgBar.classList.add('out-of-range');
+              }
+            }
+            acc -= FIXED_DT;
+          }
+          dbgTime.textContent = `ELAPSED: ${simTime.toFixed(1)}s / ${DURATION.target.toFixed(1)}s`;
+        }
+
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      btnStart.addEventListener('click', () => {
+        initAudio();
+        reset();
+        state = 'running';
+        btnStart.textContent = 'Restart';
+        dbgState.textContent = 'RUNNING';
+      });
+
+      btnSound.addEventListener('click', () => {
+        initAudio();
+        soundEnabled = !soundEnabled;
+        if (masterGain) masterGain.gain.setTargetAtTime(soundEnabled ? 0.65 : 0, audioCtx.currentTime, 0.04);
+        btnSound.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+      });
+
+      document.querySelectorAll('.sp').forEach((b) => {
+        b.addEventListener('click', () => {
+          speed = parseFloat(b.dataset.s);
+          document.querySelectorAll('.sp').forEach((x) => x.classList.toggle('active', x === b));
+        });
+      });
+
+      reset();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
